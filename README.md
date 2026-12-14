@@ -228,6 +228,7 @@ curl http://localhost:9001/api/health
 | `VAAPI_DEVICE` | *(自動検出)* | 使用する VAAPI レンダーノード（未指定時は `/dev/dri/renderD*` を走査し Intel/AMD を優先選択、D3D12/`software` 時は空欄可） |
 | `LIBVA_DRIVER_NAME` | *(自動判定)* | VAAPI ドライバ名（空欄または `auto` で自動判定。手動指定: `iHD` / `i965` / `radeonsi` / `d3d12`） |
 | `TUNNEL_TOKEN` | *(空)* | Cloudflare Tunnel コネクタ用トークン（設定時は内蔵 `cloudflared` を自動起動） |
+| `ALLOW_FILE_URL` | `false` | コンテナにマウントしたローカルメディア / HTML プレイヤー向けに `file://` URL を許可するか（`true` / `1` で有効化。既定は `http:` / `https:` のみ） |
 
 ---
 

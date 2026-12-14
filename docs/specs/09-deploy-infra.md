@@ -40,6 +40,9 @@ Linux・各種 NAS OS（TrueNAS / QNAP 等）・Windows Docker Desktop・NVIDIA 
   - システム表示言語用の `LOCALE`（既定 `ja-JP`）を環境変数としてサポートする。
 - **ポート体系 & 環境サンプル整備**:
   - コンテナ内部のサーバー待受・内蔵 `cloudflared` 接続先ポートは **`PORT`（既定 `8080`）**、Docker ホスト側へ公開するポートは **`TESROID_PORT`（既定 `9001`）** として責務を明確に分離し、`.env.example` から存在しないデプロイスクリプト向け変数（`DEPLOY_*`）を削除して実態に整備する。
+- **`ALLOW_FILE_URL` オプトイン設定**:
+  - コンテナにマウントしたローカルメディア / HTML プレイヤー（NAS 動画等）をブラウザ遷移・お気に入りで利用するためのオプトイン真偽値環境変数 `ALLOW_FILE_URL`（既定 `false`）をサポートする。
+  - `parseServerEnv` では前後空白トリム・大文字小文字無視で `"true"` / `"1"` のみ `true` とし、未設定・空文字・`"false"`・`"0"`・不正値はすべて安全側 `false` へフォールバックする。
 
 ### 2.5 マルチ環境デプロイ・導入支援・ローカル検証
 - **Docker Compose 定義（4 系統）**:
@@ -62,7 +65,7 @@ Linux・各種 NAS OS（TrueNAS / QNAP 等）・Windows Docker Desktop・NVIDIA 
 
 - **サードパーティ再配布禁止**: Google Chrome 同梱イメージのパブリックレジストリ公開を禁止する。
 - **機密非コミット原則**: 平文パスワード・API トークン・SSH 鍵・プライベート固定 IP・開発者ローカルパスをリポジトリへコミットしない。
-- **環境変数（整理後主要一覧）**: `PORT` (既定 `8080`), `TESROID_PORT` (既定 `9001`), `DATA_DIR` (`/data`), `DISPLAY` (`:99`), `LOCALE` (`ja-JP`), `TZ` (`Asia/Tokyo`), `ENCODER_MODE` (`auto` / `nvenc` / `vaapi` / `software`), `VAAPI_DEVICE`, `LIBVA_DRIVER_NAME`, `TUNNEL_TOKEN`, `TELEMETRY_LOG_DIR`, `BUFFER_HOLD_EXPIRE_MINUTES` (`10`)。
+- **環境変数（整理後主要一覧）**: `PORT` (既定 `8080`), `TESROID_PORT` (既定 `9001`), `DATA_DIR` (`/data`), `DISPLAY` (`:99`), `LOCALE` (`ja-JP`), `TZ` (`Asia/Tokyo`), `ENCODER_MODE` (`auto` / `nvenc` / `vaapi` / `software`), `VAAPI_DEVICE`, `LIBVA_DRIVER_NAME`, `TUNNEL_TOKEN`, `TELEMETRY_LOG_DIR`, `BUFFER_HOLD_EXPIRE_MINUTES` (`10`), `ALLOW_FILE_URL` (`false`)。
 
 ---
 
@@ -98,6 +101,10 @@ Linux・各種 NAS OS（TrueNAS / QNAP 等）・Windows Docker Desktop・NVIDIA 
   - **Given** コンテナ公開ワークフロー定義
   - **When** プレリリース（`v*-rc.1` 等）と安定版（`vX.Y.Z`）タグの付与条件を評価する
   - **Then** プレリリースタグでは `latest` が更新されず、安定版タグ時のみ `latest` が付与され、常に `INSTALL_CHROME=false` でビルドされる。
+- **AC-06 (`ALLOW_FILE_URL` 環境変数の厳密パースと既定 `false`)**:
+  - **Given** `ALLOW_FILE_URL` の各種値（未設定・空文字・`false`・`0`・不正文字列・`true`・`TRUE`・`1`・前後空白付き）
+  - **When** `parseServerEnv` でサーバー環境設定を解析する
+  - **Then** 未設定・空文字・`false`・`0`・不正文字列はすべて `allowFileUrl: false` となり、`true` / `1`（大文字小文字無視・前後空白トリム）のみ `allowFileUrl: true` となる。
 
 ---
 
