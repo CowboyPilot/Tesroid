@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **About this fork:** This is an English-language fork of [RanasGenoa/Tesroid](https://github.com/RanasGenoa/Tesroid). The in-app UI, defaults (`en-US`, US streaming services) and this README are in English. The pages under `docs/` are still in Japanese, except [DEPLOY-UNRAID.md](DEPLOY-UNRAID.md), which is a short English setup guide.
+> **About this fork:** This is an English-language fork of [RanasGenoa/Tesroid](https://github.com/RanasGenoa/Tesroid). The in-app UI, defaults (`en-US`, US streaming services) and this README are in English. The Quick Start ([docs/QUICKSTART.md](docs/QUICKSTART.md)), networking ([docs/NETWORK.md](docs/NETWORK.md)) and Unraid ([DEPLOY-UNRAID.md](DEPLOY-UNRAID.md)) guides are in English. The remaining pages under `docs/` are still in Japanese.
 >
 > The prebuilt image `ghcr.io/ranasgenoa/tesroid:latest` is the original Japanese build. To get the English UI, build from this source with `docker compose up -d --build`.
 
@@ -59,7 +59,7 @@ Tesroid is built around one idea: **easy, clean, stable video in the car**.
 - **Want to get away from tethering and per-trip setup.**
   - You want to get in the car and have everything work with just the display and Premium Connectivity, with no fiddling with your phone each time.
 - **Know your way around networking and servers, and like to tinker.**
-  - You can run Docker on a home Linux machine, mini PC, NAS or Windows PC (Docker Desktop), and publish it over HTTPS with Cloudflare Tunnel or a reverse proxy. (There's also a beginner-friendly [Quick Start guide](docs/QUICKSTART.md), in Japanese.)
+  - You can run Docker on a home Linux machine, mini PC, NAS or Windows PC (Docker Desktop), and publish it over HTTPS with Cloudflare Tunnel or a reverse proxy. (There's also a beginner-friendly [Quick Start guide](docs/QUICKSTART.md).)
 
 ### Looking for MCU2 (Intel Atom) testers and contributors
 
@@ -180,7 +180,7 @@ For low latency and low resource use, Tesroid prefers hardware-assisted encoding
 > The prebuilt image is the original Japanese build. For the English UI, use the local build below instead.
 
 > [!TIP]
-> **A step-by-step beginner guide is available (in Japanese)**
+> **A step-by-step beginner guide is available**
 > It walks through signing up for a free Cloudflare account, buying an inexpensive domain (around \$5 a year and up), creating a `TUNNEL_TOKEN`, and starting Docker Compose:
 > **[Quick Start guide (docs/QUICKSTART.md)](docs/QUICKSTART.md)**
 
@@ -197,8 +197,8 @@ For low latency and low resource use, Tesroid prefers hardware-assisted encoding
 
 ### Advanced setup (local build, your own reverse proxy, NAS)
 
-For building the image from source, setting up on a NAS such as TrueNAS SCALE, or exposing it with Caddy / Nginx / DuckDNS / a VPS, see these detailed guides (in Japanese):
-- **Deployment, local builds, maintenance and troubleshooting**: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+For building the image from source, setting up on a NAS such as TrueNAS SCALE, or exposing it with Caddy / Nginx / DuckDNS / a VPS, see these detailed guides:
+- **Deployment, local builds, maintenance and troubleshooting**: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Japanese)
 - **Public exposure and reverse proxies (Caddy / Nginx / VPS)**: [docs/NETWORK.md](docs/NETWORK.md)
 - **Unraid + an existing Cloudflare Tunnel (English)**: [DEPLOY-UNRAID.md](DEPLOY-UNRAID.md)
 
@@ -333,9 +333,9 @@ docker compose up -d --build
 ## Documentation
 
 - **[DEPLOY-UNRAID.md](DEPLOY-UNRAID.md)**: Unraid + existing Cloudflare Tunnel setup (English)
-- **[docs/QUICKSTART.md](docs/QUICKSTART.md)**: Quick Start guide (Cloudflare sign-up, buying a domain, starting Docker Compose with `TUNNEL_TOKEN`) (Japanese)
+- **[docs/QUICKSTART.md](docs/QUICKSTART.md)**: Quick Start guide (Cloudflare sign-up, buying a domain, starting Docker Compose with `TUNNEL_TOKEN`)
 - **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**: Advanced deployment, operations and maintenance (local builds / NAS / clearing a lockout / VAAPI diagnostics) (Japanese)
-- **[docs/NETWORK.md](docs/NETWORK.md)**: Detailed public-access and networking guide (Cloudflare Tunnel details / Caddy / Nginx / VPS) (Japanese)
+- **[docs/NETWORK.md](docs/NETWORK.md)**: Detailed public-access and networking guide (Cloudflare Tunnel details / Caddy / Nginx / VPS)
 - **[CONTRIBUTING.md](CONTRIBUTING.md)**: Contributing, branching and versioning guide (Japanese)
 - **[docs/OPTIMIZATION_KNOWLEDGE.md](docs/OPTIMIZATION_KNOWLEDGE.md)**: Rendering optimization, hysteresis control and CDP native touch specification (Japanese)
 - **[AGENTS.md](AGENTS.md)**: Design guide for developers, contributors and AI agents (Japanese)

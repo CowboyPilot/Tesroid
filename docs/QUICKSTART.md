@@ -1,179 +1,181 @@
-# かんたん導入ガイド（Docker Compose ＋ Cloudflare Tunnel）
+# Quick Start Guide (Docker Compose + Cloudflare Tunnel)
 
-**ビルド不要・ルーターのポート開放不要**で、Tesroid を Linux サーバーまたは Windows PC（Docker Desktop for Windows）に起動し、テスラ車載ブラウザから HTTPS で接続できる状態までセットアップする手順です。
+This guide gets Tesroid running on a Linux server or a Windows PC (Docker Desktop for Windows) and reachable over HTTPS from your Tesla's browser, with **no image build and no router port forwarding**.
 
 > [!TIP]
-> 自前のリバースプロキシ（Caddy / Nginx）、DuckDNS、NAS（TrueNAS SCALE 等）、またはソースからのローカルビルドを使いたい場合は、[docs/DEPLOYMENT.md](DEPLOYMENT.md) / [docs/NETWORK.md](NETWORK.md) をご覧ください。
+> If you'd rather use your own reverse proxy (Caddy / Nginx), DuckDNS, a NAS (TrueNAS SCALE, etc.), or build from source, see [docs/DEPLOYMENT.md](DEPLOYMENT.md) and [docs/NETWORK.md](NETWORK.md). For Unraid with an existing Cloudflare Tunnel, see [DEPLOY-UNRAID.md](../DEPLOY-UNRAID.md).
+
+> [!IMPORTANT]
+> The prebuilt image used below (`ghcr.io/ranasgenoa/tesroid:latest`) is the original **Japanese** build. For the English UI in this fork, build from source (`docker compose up -d --build` from the repo root) instead of using the `*.prebuilt.yml` file. Everything else in this guide (the Cloudflare steps, `.env`, health checks) works the same.
 
 ---
 
-## 0. 事前に用意するもの
+## 0. What you need first
 
-1. **サーバー PC（Linux / ミニ PC または Windows PC、`x86_64` 専用）**
-   - **Linux の場合**: Intel（第5世代 Broadwell 以降は `iHD`、それ以前の旧世代は `i965`）または AMD Radeon（`radeonsi`）搭載の `x86_64` 環境。Raspberry Pi などの ARM 機は非対応です。GPU がない環境でも `ENCODER_MODE=auto` により `libx264`（ソフトウェアエンコード）で動作しますが、快適動作には 2〜4 vCPU を推奨します。
-   - **Windows の場合（第一推奨: Docker Desktop for Windows）**: Windows 10 / 11 (`x86_64`) ＋ **Docker Desktop for Windows**（WSL2 バックエンド有効・既定設定）。別途 WSL2 Linux ディストリビューションを入れる必要はありません。`/dev/dxg` ＋ `/usr/lib/wsl` の D3D12 ブリッジ構成で起動し、`d3d12` VAAPI エンコード非対応の GPU 環境では自動的に `libx264` へフォールバックして動作します。
-   - メモリ 2 GB 以上推奨
-   - Docker Engine 24.0+ / Docker Compose v2.0+（Linux / Windows ともあらかじめ導入してください）
-2. **Cloudflare アカウント（無料）と独自ドメイン**
-   - DuckDNS などの無料 DDNS は Cloudflare Tunnel で使えないため、独自ドメインを 1 つ用意します（Cloudflare 上で年 \$4〜\$5 前後から購入できます）。
-   - ドメイン購入用の支払い方法（クレジットカード等）をご用意ください。
+1. **A server PC (Linux / mini PC or Windows PC, `x86_64` only)**
+   - **On Linux**: an `x86_64` machine with Intel graphics (`iHD` for 5th-gen Broadwell and newer, `i965` for older) or an AMD Radeon (`radeonsi`). ARM boards such as the Raspberry Pi aren't supported. With no GPU it still works using `libx264` software encoding (`ENCODER_MODE=auto`), but 2-4 vCPUs are recommended for smooth playback.
+   - **On Windows (first choice: Docker Desktop for Windows)**: Windows 10 / 11 (`x86_64`) with **Docker Desktop for Windows** (WSL2 backend enabled, default settings). You don't need to install a separate WSL2 Linux distribution. It starts using the `/dev/dxg` + `/usr/lib/wsl` D3D12 bridge, and falls back to `libx264` automatically on GPUs that don't support `d3d12` VAAPI encoding.
+   - 2 GB of RAM or more recommended
+   - Docker Engine 24.0+ / Docker Compose v2.0+ (install these beforehand, on Linux or Windows)
+2. **A Cloudflare account (free) and your own domain**
+   - Free dynamic DNS names such as DuckDNS can't be used with Cloudflare Tunnel, so you need a domain of your own (you can buy one on Cloudflare from about \$4-\$5 a year).
+   - Have a payment method (credit card, etc.) ready for the domain purchase.
 
 ---
 
-## Step 1: サーバー側の GPU / Docker 環境を確認する
+## Step 1: Check the server's GPU and Docker setup
 
-- **Windows（Docker Desktop for Windows / PowerShell）の場合**:
-  - Docker Desktop が起動しており、WSL2 バックエンド（既定設定）が有効であることを PowerShell で確認します（`/dev/dri` や `usermod` は不要です）：
+- **On Windows (Docker Desktop for Windows / PowerShell)**:
+  - Make sure Docker Desktop is running and the WSL2 backend (the default) is enabled. Check in PowerShell (you don't need `/dev/dri` or `usermod`):
     ```powershell
     docker info
     ```
-- **Linux の場合**:
-  - GPU デバイス（`/dev/dri`）が認識されていること、および実行ユーザーに必要な権限があることを確認します：
+- **On Linux**:
+  - Make sure the GPU device (`/dev/dri`) is detected and your user has the needed permissions:
     ```bash
-    # 1. GPU デバイスの確認（card0 や renderD128 等が表示されれば OK）
+    # 1. Check for the GPU device (seeing card0, renderD128, etc. is good)
     ls -la /dev/dri
 
-    # 2. Docker と GPU へのアクセス権限を付与（未設定の場合）
+    # 2. Give your user access to Docker and the GPU (if not already set)
     sudo usermod -aG render,video,docker "$USER"
-    # ※ 反映には一度ログアウトして再ログインが必要です
+    # Note: log out and back in for this to take effect
     ```
 
 ---
 
-## Step 2: Cloudflare 無料アカウントを作成する
+## Step 2: Create a free Cloudflare account
 
-1. [Cloudflare ダッシュボード](https://dash.cloudflare.com/) にアクセスし、無料アカウントを作成してサインインします。
-2. 画面が英語の場合は、右上の言語メニューから **日本語** に切り替えられます。
+1. Go to the [Cloudflare dashboard](https://dash.cloudflare.com/), create a free account and sign in.
 
 ---
 
-## Step 3: 独自ドメインを購入する（Cloudflare Registrar）
+## Step 3: Buy a domain (Cloudflare Registrar)
 
-他社で購入済みのドメインも利用できますが、**Cloudflare 上で直接購入するとドメインとトンネルの連携が自動で行われるため最も簡単** です。
+You can use a domain bought elsewhere, but **buying directly on Cloudflare is easiest because the domain and tunnel are linked automatically**.
 
-1. Cloudflare ダッシュボードの左メニューから **ドメイン登録（Domain Registration）** ➔ **ドメインを登録（Register Domains）** を開きます。
-2. 検索欄に希望するドメイン名（任意の英数字）を入力して検索します。末尾（`.com` や `.stream` など）ごとに **初年度価格** と **更新価格** が表示されます。
+1. In the Cloudflare dashboard's left menu, open **Domain Registration** -> **Register Domains**.
+2. Type the name you want (letters and numbers) into the search box. For each ending (`.com`, `.stream`, etc.) you'll see a **first-year price** and a **renewal price**.
 
    > [!IMPORTANT]
-   > **価格選びの注意点（必ず「更新価格」も確認してください）**:
-   > - 初年度だけ安く、2 年目以降の更新費用が高くなるドメインがあります（例: `.fun`、`.online`、`.site` などでは更新価格が \$25〜\$30 以上になる場合があります）。
-   > - コストを抑えたい場合は更新価格の安いものを選ぶのがおすすめです（価格は時期により変動します）:
-   >   - **最安クラス目安**: `.bid` / `.date` / `.download` / `.loan` / `.men` / `.party` / `.stream` / `.trade` / `.win`（初年度 約 \$4 前後 / 更新 約 \$5 前後）
-   >   - **`.top`**: 約 \$5 前後（※ 文字列によっては登録できない場合があります）
+   > **Check the renewal price before you buy.**
+   > - Some domains are cheap for the first year but cost much more to renew (for example `.fun`, `.online` and `.site` can renew for \$25-\$30 or more).
+   > - To keep costs down, pick one with a low renewal price (prices change over time):
+   >   - **Typically cheapest**: `.bid` / `.date` / `.download` / `.loan` / `.men` / `.party` / `.stream` / `.trade` / `.win` (about \$4 for the first year, about \$5 to renew)
+   >   - **`.top`**: around \$5 (some names can't be registered)
 
-3. 購入したいドメインを **カートに追加** し、チェックアウトへ進みます。
-4. 連絡先の入力画面が表示された場合は、案内に従って入力します（アカウントに未登録の場合のみ）:
-   - **名（First Name）・姓（Last Name）**: ローマ字で入力（例: `Taro` / `Yamada`）
-   - **電話番号**: 国番号 **`+81`**（日本）を選択して入力
-   - **国・都道府県・市区町村・住所・郵便番号**: 案内に従って入力して保存（※ 登録情報は非公開設定で保護されます）
-5. 支払いを確定すると登録が完了し、ドメインのステータスが **「アクティブ」** になります。
+3. **Add** the domain you want to the cart and go to checkout.
+4. If a contact details form appears (only if your account doesn't have them yet), fill it in:
+   - **First and last name**
+   - **Phone number**: select your country code
+   - **Country, state/region, city, address, postal code** (your registration details are protected by privacy settings)
+5. Complete the payment. When registration finishes, the domain's status shows **Active**.
 
 ---
 
-## Step 4: トンネルを作成して `TUNNEL_TOKEN` を取得する
+## Step 4: Create a tunnel and get your `TUNNEL_TOKEN`
 
-1. [Cloudflare Zero Trust ダッシュボード](https://one.dash.cloudflare.com/) を開きます。
-   - ※ 初めて開く場合は任意のチーム名（英数字）を入力し、プラン選択画面で **Free プラン（\$0）** を選んで初期設定を完了してください（\$0 でも支払い方法の確認を求められる場合があります）。
-2. 左メニューの **Networks** ➔ **Tunnels** ➔ **Create a tunnel** をクリックします。
-3. 任意のトンネル名（例: `tesroid`）を入力して作成します。
-   - ※ 種別選択の画面が出た場合は **Cloudflared** を選択してください。
-4. 作成直後に **「コネクタのインストール（Install connector）」** 画面が表示されます。画面内のコマンド（例: `cloudflared service install eyJh...`）の中から、**`eyJh...` で始まる長い文字列だけ** をコピーして控えます。これが **`TUNNEL_TOKEN`** です。
+1. Open the [Cloudflare Zero Trust dashboard](https://one.dash.cloudflare.com/).
+   - The first time, enter any team name (letters and numbers), then choose the **Free plan (\$0)** on the plan page to finish setup (even at \$0 you may be asked to confirm a payment method).
+2. In the left menu, click **Networks** -> **Tunnels** -> **Create a tunnel**.
+3. Give the tunnel any name (for example `tesroid`) and create it.
+   - If asked for a connector type, choose **Cloudflared**.
+4. Right after creation, the **Install connector** page appears. In the command shown (for example `cloudflared service install eyJh...`), copy **only the long string starting with `eyJh...`**. That is your **`TUNNEL_TOKEN`**.
 
    > [!CAUTION]
-   > - コマンド全体ではなく、**`eyJh...` 以降のトークン文字列のみ** をコピーしてください。
-   > - **`TUNNEL_TOKEN` は外部に公開しないでください。** GitHub やスクリーンショットに含めないようご注意ください。
-   > - コピーし忘れた場合は、後から **Networks** ➔ **Tunnels** で対象トンネルを開き、設定画面（コネクタのインストール手順）からいつでも再表示できます。
+   > - Copy **only the token string beginning with `eyJh...`**, not the whole command.
+   > - **Keep your `TUNNEL_TOKEN` private.** Don't put it on GitHub or in screenshots.
+   > - If you forget to copy it, you can show it again any time: open the tunnel under **Networks** -> **Tunnels** and view the connector install instructions.
 
 ---
 
-## Step 5: 公開 URL を設定する
+## Step 5: Set the public URL
 
-トンネル作成画面に続いて、Tesroid にアクセスするための URL を設定します（後からトンネル詳細画面でも変更できます）。
+Next, set the URL you'll use to reach Tesroid (you can also change it later on the tunnel's detail page).
 
-1. **Public Hostname**（または **Published application routes**）の追加画面を開きます。
-2. 以下のように入力して保存します:
-   - **Subdomain**: `tesroid` など任意の文字（例: `https://tesroid.example.stream`）。購入したドメインそのもの（例: `https://example.stream`）で公開したい場合は **空欄** のままにします。
-   - **Domain**: Step 3 で購入したドメイン（例: `example.stream`）を選択
+1. Open the **Public Hostname** (or **Published application routes**) add screen.
+2. Fill it in like this and save:
+   - **Subdomain**: any name such as `tesroid` (for example `https://tesroid.example.stream`). Leave it **empty** if you want to use the bare domain (for example `https://example.stream`).
+   - **Domain**: choose the domain you bought in Step 3 (for example `example.stream`)
    - **Service Type**: **`HTTP`**
-   - **URL**: **`localhost:8080`**（または `http://localhost:8080`）
+   - **URL**: **`localhost:8080`** (or `http://localhost:8080`)
      > [!NOTE]
-     > HTTP を指定するため、追加の TLS 検証設定（`No TLS Verify` 等）は不要です。
-3. 保存すると「ルートが正常に追加されました」と表示され、公開用のアドレス設定が完了します。
-4. （念のため）Cloudflare ダッシュボード側の **Network** 設定で **WebSockets** がオン（デフォルトでオン）になっていることを確認します。
+     > Because the service type is HTTP, you don't need any extra TLS verification settings (such as `No TLS Verify`).
+3. After you save, you'll see a message that the route was added, and the public address is set.
+4. (To be safe) In the Cloudflare dashboard's **Network** settings, confirm **WebSockets** is on (it's on by default).
 
 > [!NOTE]
-> この時点ではまだ Tesroid を起動していないため、トンネル一覧のステータスは **「非アクティブ（Inactive）」** と表示されますが正常です。次の Step 6 でコンテナを起動すると **「正常（HEALTHY）」** に変わります。
+> Tesroid isn't running yet, so the tunnel list will show the status **Inactive**. That's expected. It changes to **Healthy** after you start the container in Step 6.
 
 ---
 
-## Step 6: Docker Compose で Tesroid を起動する
+## Step 6: Start Tesroid with Docker Compose
 
-### 方法 A-1: Windows（Docker Desktop / PowerShell — 第一推奨）
+### Option A-1: Windows (Docker Desktop / PowerShell, first choice)
 
-Windows では WSL2 Linux ディストリビューションを手動構築せず、PowerShell（または CMD）から直接 [`docker-compose.windows.yml`](../docker-compose.windows.yml) を起動します。
+On Windows, skip building a WSL2 Linux distribution and start [`docker-compose.windows.yml`](../docker-compose.windows.yml) directly from PowerShell (or CMD).
 
 > [!NOTE]
-> - Windows PowerShell 5.1 では `curl` が `Invoke-WebRequest` のエイリアスであるため、必ず **`curl.exe`** を使用してください。
-> - Docker Desktop 既定の VM では `/dev/dri`（`vgem`）が露出されない場合や、一部 GPU の WSL D3D12 UMD 制限（例: AMD Radeon RX 9070 XT 等）により `d3d12` VAAPI エンコードが利用できない場合がありますが、`ENCODER_MODE=auto` により自動的に **`libx264` ソフトウェアエンコード** へ切り替わりそのまま動作します。
+> - In Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest`, so always use **`curl.exe`**.
+> - Docker Desktop's default VM may not expose `/dev/dri` (`vgem`), and some GPUs have WSL D3D12 UMD limitations (for example the AMD Radeon RX 9070 XT) that make `d3d12` VAAPI encoding unavailable. In those cases `ENCODER_MODE=auto` switches to **`libx264` software encoding** automatically and everything still works.
 
-1. PowerShell で作業用フォルダを作成し、[`docker-compose.windows.yml`](../docker-compose.windows.yml) をダウンロードします：
+1. In PowerShell, create a working folder and download [`docker-compose.windows.yml`](../docker-compose.windows.yml):
    ```powershell
    mkdir tesroid
    cd tesroid
    curl.exe -fsSL https://raw.githubusercontent.com/RanasGenoa/Tesroid/main/docker-compose.windows.yml -o docker-compose.windows.yml
    ```
-2. 同じフォルダに `.env` ファイルを作成し、Step 4 でコピーした **`TUNNEL_TOKEN`** を貼り付けます（BOM なし ASCII で作成するため `Set-Content -Encoding Ascii` を使用します）：
+2. In the same folder, create a `.env` file and paste the **`TUNNEL_TOKEN`** you copied in Step 4 (this uses `Set-Content -Encoding Ascii` so the file is ASCII without a BOM):
    ```powershell
    @"
    TESROID_PORT=9001
    ENCODER_MODE=auto
    LIBVA_DRIVER_NAME=d3d12
-   TUNNEL_TOKEN=eyJh...ここにコピーしたトークンを貼り付け
+   TUNNEL_TOKEN=eyJh...paste the token you copied here
    "@ | Set-Content -Encoding Ascii .env
    ```
-3. コンテナを起動します：
+3. Start the container:
    ```powershell
    docker compose -f docker-compose.windows.yml up -d
    ```
-4. 起動ログと動作モードを確認します（初回起動時のみ Google Chrome を自動取得するため、数十秒〜1〜2 分かかります）：
+4. Check the logs and run mode (the first start downloads Google Chrome automatically, which takes anywhere from a few dozen seconds to 1-2 minutes):
    ```powershell
    docker compose -f docker-compose.windows.yml logs -f
    curl.exe -s http://127.0.0.1:9001/api/health
    ```
-   `/api/health` が `{"ok":true,...}` を返したら起動完了です（`encoder.backend` で `vaapi` / `software` のどちらが動作中か確認できます）。
+   When `/api/health` returns `{"ok":true,...}`, it's up (`encoder.backend` tells you whether `vaapi` or `software` is running).
 
-### 方法 A-2: Linux / NAS（`docker-compose.prebuilt.yml` を使う場合）
+### Option A-2: Linux / NAS (using `docker-compose.prebuilt.yml`)
 
-1. サーバー上で作業用フォルダを作成し、[`docker-compose.prebuilt.yml`](../docker-compose.prebuilt.yml) をダウンロードします：
+1. On the server, create a working folder and download [`docker-compose.prebuilt.yml`](../docker-compose.prebuilt.yml):
    ```bash
    mkdir -p ~/tesroid && cd ~/tesroid
    curl -fsSL https://raw.githubusercontent.com/RanasGenoa/Tesroid/main/docker-compose.prebuilt.yml -o docker-compose.prebuilt.yml
    ```
-2. 同じフォルダに `.env` ファイルを作成し、Step 4 でコピーした **`TUNNEL_TOKEN`** を貼り付けます：
+2. In the same folder, create a `.env` file and paste the **`TUNNEL_TOKEN`** you copied in Step 4:
    ```bash
    cat <<'EOF' > .env
    TESROID_PORT=9001
    ENCODER_MODE=auto
-   TUNNEL_TOKEN=eyJh...ここにコピーしたトークンを貼り付け
+   TUNNEL_TOKEN=eyJh...paste the token you copied here
    EOF
    chmod 600 .env
    ```
    > [!TIP]
-   > `LIBVA_DRIVER_NAME` と `VAAPI_DEVICE` は未指定のままでコンテナ起動時に自動判定されます（Intel Broadwell 以降: `iHD`、旧世代 Intel: `i965`、AMD Radeon: `radeonsi`、NVIDIA のみの環境等は `libx264` へフォールバック）。手動で固定したい場合のみ `.env` に `LIBVA_DRIVER_NAME=radeonsi` 等を追記してください。
-3. コンテナを起動します：
+   > Leave `LIBVA_DRIVER_NAME` and `VAAPI_DEVICE` unset and they're detected automatically when the container starts (Intel Broadwell and newer: `iHD`, older Intel: `i965`, AMD Radeon: `radeonsi`; NVIDIA-only systems and the like fall back to `libx264`). Add something like `LIBVA_DRIVER_NAME=radeonsi` to `.env` only if you want to pin it manually.
+3. Start the container:
    ```bash
    docker compose -f docker-compose.prebuilt.yml up -d
    ```
-4. 起動ログとヘルスチェックを確認します（初回起動時のみ Google Chrome を自動取得するため、数十秒〜1〜2 分かかります）：
+4. Check the logs and health (the first start downloads Google Chrome automatically, which takes anywhere from a few dozen seconds to 1-2 minutes):
    ```bash
    docker compose -f docker-compose.prebuilt.yml logs -f
    curl -s http://127.0.0.1:9001/api/health
    ```
-   `/api/health` が `{"ok":true,...}` を返したら起動完了です。
+   When `/api/health` returns `{"ok":true,...}`, it's up.
 
-### 方法 B: ワンショット導入スクリプトを使う場合（Linux / 副次的な WSL2 ディストリビューション向け）
+### Option B: the one-shot install script (Linux, or a WSL2 distribution as a secondary option)
 
-Ubuntu / Debian 等の Docker 導入済み Linux 環境で、GPU 検出から設定ファイル生成までを対話形式で自動化したい場合（および副次的に WSL2 Linux ディストリビューション内で構築したい場合）は、以下を実行し、プロンプトで `TUNNEL_TOKEN` を貼り付けてください（※ Windows 環境の第一推奨は上記の **方法 A-1: PowerShell ＋ `docker-compose.windows.yml`** です）：
+On a Linux machine with Docker already installed (Ubuntu / Debian, etc.), or secondarily inside a WSL2 Linux distribution, if you want GPU detection and config file generation done interactively, run the following and paste your `TUNNEL_TOKEN` at the prompt. (On Windows, the first choice is still **Option A-1: PowerShell + `docker-compose.windows.yml`** above.)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RanasGenoa/Tesroid/main/scripts/install.sh -o install.sh
@@ -182,35 +184,35 @@ bash install.sh
 
 ---
 
-## Step 7: 初回 PIN 設定とテスラ車載ブラウザでの接続
+## Step 7: Set your PIN and connect from the Tesla browser
 
-1. Cloudflare Zero Trust の **Tunnels** 一覧で、トンネルのステータスが **「正常（HEALTHY）」** になったことを確認します。
-2. Step 5 で設定した URL（例: `https://example.stream` または `https://tesroid.example.stream`）をブラウザで開きます。
-3. 初回セットアップ画面（オンボードガイド Step 1 → 初期設定 Step 2）が表示されるので、**半角数字 4〜8 桁の PIN コード（0〜9 の数字のみ）**、タイムゾーン、サーバー負荷プリセット、およびクライアント負荷プロファイル（MCU3 向け標準 / MCU2 向け軽量）を設定します。
-4. テスラ車載ブラウザで同じ URL を開き、PIN を入力して接続します。接続方法として **メインとして接続**（操作権を取得）／ **セカンダリとして接続**（2 台目）／ **後席待機モードで接続** から選べます。車載ディスプレイ単体での利用では「メインとして接続」で問題ありません。
+1. In Cloudflare Zero Trust under **Tunnels**, confirm the tunnel status is **Healthy**.
+2. Open the URL you set in Step 5 (for example `https://example.stream` or `https://tesroid.example.stream`) in a browser.
+3. The first-run screens appear (onboarding guide Step 1, then initial setup Step 2). Set a **PIN of 4-8 digits (numbers 0-9 only)**, your time zone, the server load preset, and the client load profile (Standard for MCU3, Lightweight for MCU2).
+4. Open the same URL in the Tesla browser and enter your PIN. You can connect **as primary** (takes control), **as secondary** (a second screen), or **in rear-seat standby mode**. For using the car display alone, "Connect as primary" is fine.
 
 ---
 
-## 更新方法（新しいバージョンが出たとき）
+## Updating (when a new version comes out)
 
-以下を実行すると、V2 系同士の更新ではログイン状態や PIN 設定を保持したまま最新イメージに更新できます：
+Running the following updates you to the latest image while keeping your login and PIN, when going between V2 versions:
 
 > [!NOTE]
-> **V0.8.0（V0.X 系）から V2 へ更新した場合**:
-> 保存データ構造の刷新に伴い、更新後の初回アクセス時に「旧バージョン (V0.X) の保存データを検出しました」画面が自動表示されます。旧 PIN で初期化を承認するとコンテナが自動再起動し、オンボードガイドから安全に再設定できます（詳細は [docs/DEPLOYMENT.md](DEPLOYMENT.md)）。
+> **If you're updating from V0.8.0 (V0.X) to V2:**
+> Because the saved-data structure changed, the first visit after updating shows an "Old V0.X data found" screen automatically. Approve the reset with your old PIN, the container restarts by itself, and you can set everything up again from the onboarding guide (see [docs/DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ```bash
-# Windows（PowerShell / docker-compose.windows.yml を使っている場合）
+# Windows (PowerShell, if you use docker-compose.windows.yml)
 cd tesroid
 docker compose -f docker-compose.windows.yml pull
 docker compose -f docker-compose.windows.yml up -d
 
-# Linux（docker-compose.prebuilt.yml を使っている場合）
+# Linux (if you use docker-compose.prebuilt.yml)
 cd ~/tesroid
 docker compose -f docker-compose.prebuilt.yml pull
 docker compose -f docker-compose.prebuilt.yml up -d
 
-# scripts/install.sh で生成した docker-compose.yml を使っている場合
+# If you use the docker-compose.yml generated by scripts/install.sh
 cd ~/tesroid
 docker compose pull
 docker compose up -d
@@ -218,7 +220,7 @@ docker compose up -d
 
 ---
 
-## 関連ドキュメント
+## Related docs
 
-- **ローカルビルド・NAS 運用・PIN ロックアウト解除・VAAPI 診断**: [docs/DEPLOYMENT.md](DEPLOYMENT.md)
-- **その他の公開方法（Caddy / Nginx / DuckDNS / VPS）**: [docs/NETWORK.md](NETWORK.md)
+- **Local builds, NAS use, clearing a PIN lockout, VAAPI diagnostics**: [docs/DEPLOYMENT.md](DEPLOYMENT.md)
+- **Other ways to publish it (Caddy / Nginx / DuckDNS / VPS)**: [docs/NETWORK.md](NETWORK.md)

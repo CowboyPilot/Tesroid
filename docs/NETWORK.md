@@ -1,107 +1,107 @@
-# 外部公開 & ネットワーク設定詳細ガイド（高度な構成リファレンス）
+# Public Access & Networking Guide (Advanced Reference)
 
-本書は、Tesroid を自宅サーバー（オンプレミス）やクラウド VM（VPS）上に構築し、**テスラ車載ブラウザから安全かつ超低遅延でアクセスするためのネットワーク設計・各種リバースプロキシ構築マニュアル** です。
+This guide covers network design and reverse proxy setup for running Tesroid on a home server (on-premises) or a cloud VM (VPS), so that **your Tesla's browser can reach it securely and with very low latency**.
 
 > [!TIP]
-> **初めて導入される方へ（かんたんセットアップ）**:
-> Cloudflare アカウント登録から安価なドメイン購入、Tunnel 作成、`docker-compose.prebuilt.yml` を使った起動までを一通り行う場合は、初心者向けに整理された **[かんたん導入ガイド (docs/QUICKSTART.md)](QUICKSTART.md)** をご覧ください。
+> **If this is your first time (easy setup):**
+> For a beginner-friendly walk-through of signing up for Cloudflare, buying an inexpensive domain, creating a Tunnel and starting `docker-compose.prebuilt.yml`, see the **[Quick Start guide (docs/QUICKSTART.md)](QUICKSTART.md)**. For Unraid with an existing tunnel, see [DEPLOY-UNRAID.md](../DEPLOY-UNRAID.md).
 
 ---
 
-## 1. テスラ車載ブラウザのネットワーク通信要件（必読）
+## 1. Network requirements for the Tesla browser (must read)
 
-テスラ車載ブラウザ（Chromium ベース）から Tesroid にアクセスして動画ストリーミング・タッチ操作を行うには、以下の **4つの技術要件** を満たす必要があります。
+For the Tesla browser (Chromium-based) to stream video and take touch input from Tesroid, you need to meet the following **four technical requirements**.
 
 ```
-[ Tesla 車載ブラウザ ]
+[ Tesla in-car browser ]
         │
-        │ 🔐 HTTPS / WSS (ポート 443 / 有効な公的SSL証明書)
+        │ 🔐 HTTPS / WSS (port 443 / valid public SSL certificate)
         ▼
-[ リバースプロキシ / トンネル ]  <-- Let's Encrypt / Cloudflare Edge (SSL終端)
+[ Reverse proxy / tunnel ]  <-- Let's Encrypt / Cloudflare Edge (SSL termination)
         │
-        │ 🚀 HTTP / WS (ポート 9001 / バッファリングOFF / タイムアウト延長)
+        │ 🚀 HTTP / WS (port 9001 / buffering OFF / long timeouts)
         ▼
-[ Tesroid コンテナ (Port 8080) ]
+[ Tesroid container (port 8080) ]
 ```
 
-1. **HTTPS (SSL/TLS) の完全適用 (必須)**:
-   - テスラ車載ブラウザは **セキュアコンテキスト（HTTPS）でのみ WebCodecs API (`VideoDecoder`) を有効化** します。HTTP (非暗号化) ではストリーミング画面が初期化されず真っ暗になります。
-2. **公的 CA による有効な SSL/TLS 証明書 (必須)**:
-   - Let's Encrypt、ZeroSSL、Cloudflare Edge 等の公的機関が署名した有効な証明書が必要です。
-   - **自己署名証明書（オレオレ証明書）は不可**: テスラ車載ブラウザでは警告を無視して進む操作がブロックされる、あるいは WebSocket 接続が即座に拒否されます。
-3. **単一ポート / 単一ドメイン構成 (推奨)**:
-   - Web 画面の読み込み（HTTPS:443）とストリーミング用 WebSocket（WSS:443）を同一ドメイン・ポート（443）で中継します。
-4. **WebSocket タイムアウト防止 & バッファリング無効化 (超低遅延に必須)**:
-   - リバースプロキシ側のバッファリング（`proxy_buffering`）を必ず **OFF** にします。バッファリングが有効な場合、H.264フレームがプロキシ内に滞留し、致命的な遅延やカクつきが発生します。
-   - 接続タイムアウト（Read/Send Timeout）を長期間（24時間以上）に設定し、走行中の不意な切断を防止します。
+1. **HTTPS (SSL/TLS) everywhere (required)**:
+   - The Tesla browser **only enables the WebCodecs API (`VideoDecoder`) in a secure context (HTTPS)**. Over plain HTTP the streaming screen never initializes and stays black.
+2. **A valid certificate from a public CA (required)**:
+   - You need a valid certificate signed by a public authority such as Let's Encrypt, ZeroSSL or Cloudflare Edge.
+   - **Self-signed certificates don't work**: the Tesla browser blocks clicking through the warning, or rejects the WebSocket connection immediately.
+3. **One port and one domain (recommended)**:
+   - Serve the web page (HTTPS:443) and the streaming WebSocket (WSS:443) from the same domain and port (443).
+4. **Prevent WebSocket timeouts and turn off buffering (essential for low latency)**:
+   - Always turn **OFF** buffering on the reverse proxy (`proxy_buffering`). With buffering on, H.264 frames pile up in the proxy and cause severe lag and stutter.
+   - Set the connection timeouts (read/send) very long (24 hours or more) so the connection isn't cut unexpectedly while driving.
 
 ---
 
-## 2. ネットワーク構築パターン（環境別）
+## 2. Network patterns (by environment)
 
-ご自身の環境に合わせて以下の **パターン A 〜 C** から最適な方式を選択してください。
+Pick the best of **Patterns A-C** below for your situation.
 
-| パターン | 対象環境 | ルーターポート開放 | 難易度 | 特徴・推奨度 |
+| Pattern | Environment | Router port forwarding | Difficulty | Notes |
 | :--- | :--- | :---: | :---: | :--- |
-| **パターン A: Cloudflare Tunnels** | 自宅サーバー / オンプレ | **不要** | ★☆☆ (容易) | **最も推奨**。IP露出なし、CGNAT/二重ルーターでも動作可能 |
-| **パターン B: Caddy / Nginx (オンプレ)** | 自宅サーバー (固定IP/DDNS) | **必要 (80/443)** | ★★☆ (普通) | 独自ドメイン直接運用、高速、完全ローカルコントロール |
-| **パターン C: クラウド VM / VPS** | クラウド (さくら, ConoHa, AWS等)| **不要 (クラウド側設定)**| ★★☆ (普通) | 自宅にサーバーを置けない方向け、回線が安定 |
+| **Pattern A: Cloudflare Tunnels** | Home server / on-prem | **Not needed** | ★☆☆ (easy) | **Most recommended.** No IP exposed; works behind CGNAT or double NAT |
+| **Pattern B: Caddy / Nginx (on-prem)** | Home server (static IP / DDNS) | **Needed (80/443)** | ★★☆ (moderate) | Runs directly on your own domain; fast; full local control |
+| **Pattern C: Cloud VM / VPS** | Cloud (DigitalOcean, Linode, AWS, etc.) | **Not needed (cloud-side settings)** | ★★☆ (moderate) | For people who can't host at home; stable connection |
 
 ---
 
-### パターン A: Cloudflare Tunnels (ポート開放不要・最も推奨)
+### Pattern A: Cloudflare Tunnels (no port forwarding, most recommended)
 
-自宅の光回線（NURO光、マンション一括回線、IPv6 IPoE / MAP-E 等）では、グローバル IPv4 アドレスが割り当てられずポート開放ができない（CGNAT）場合があります。
-**Cloudflare Tunnel** を利用すると、自宅ルーターのポート開放を一切行うことなく、安全に `https://tesroid.your-domain.com` を外部公開できます。
+Some home internet connections (fiber with shared building lines, CGNAT, IPv6-only or MAP-E setups, and so on) don't get a public IPv4 address, so you can't forward ports.
+**Cloudflare Tunnel** lets you publish `https://tesroid.your-domain.com` safely without opening any ports on your home router.
 
-`ghcr.io/ranasgenoa/tesroid:latest` には `cloudflared` が同梱されているため、**`TUNNEL_TOKEN` を設定するだけで単一コンテナのまま自動接続**できます。
+`ghcr.io/ranasgenoa/tesroid:latest` bundles `cloudflared`, so **just setting `TUNNEL_TOKEN` connects it automatically, all in one container**.
 
 ```text
-[ Tesla Browser ] ──HTTPS/WSS──> [ Cloudflare Edge ] ══暗号化トンネル══> [ Tesroid コンテナ (内蔵 cloudflared ➔ localhost:8080) ]
+[ Tesla Browser ] ──HTTPS/WSS──> [ Cloudflare Edge ] ══encrypted tunnel══> [ Tesroid container (built-in cloudflared -> localhost:8080) ]
 ```
 
-#### セットアップ手順（単一コンテナ同梱構成）
+#### Setup (single container with the bundled connector)
 
 > [!TIP]
-> **Cloudflare アカウント作成 〜 ドメイン購入 〜 トンネル作成 〜 Docker Compose 起動** までの初心者向けステップバイステップ手順は、**[かんたん導入ガイド (docs/QUICKSTART.md)](QUICKSTART.md)** に分かりやすくまとめています。
+> A beginner-friendly, step-by-step walk-through of **creating a Cloudflare account, buying a domain, creating the tunnel and starting Docker Compose** is in the **[Quick Start guide (docs/QUICKSTART.md)](QUICKSTART.md)**.
 
 > [!IMPORTANT]
-> **無料 DDNS（DuckDNS 等）に関する制限事項と転送先仕様**:
-> - **DuckDNS（`*.duckdns.org`）などの無料 DDNS サブドメインは、ネームサーバー（NS）を Cloudflare に移譲できないため Cloudflare Tunnel では利用できません。** 独自ドメイン（Cloudflare Registrar で年 \$4〜\$5 前後から取得可能）をご利用ください。
-> - **取得済みの DuckDNS をそのまま使いたい場合** は、[**パターン B（Caddy / Nginx ＋ ルーターの 80/443 開放）**](#パターン-b-自宅サーバー--リバースプロキシ-caddy--nginx) を選択してください。
-> - **Public Hostname（ルート）の転送先**: 単一コンテナ構成では `cloudflared` と Tesroid 本体が同一コンテナ内で動作するため、Service Type は **`HTTP`**、URL は **`localhost:8080`**（または `http://localhost:8080`）を指定します。また Cloudflare ダッシュボードの **Network** 設定で **WebSockets** が有効（デフォルト ON）であることを確認してください。
-> - ドメイン購入前にまず HTTPS 接続の動作確認だけ試したい場合は、以下の **Quick Tunnels** を利用できます。
+> **Free DDNS (DuckDNS, etc.): limits, and where to point the route**
+> - **Free DDNS subdomains such as DuckDNS (`*.duckdns.org`) can't be used with Cloudflare Tunnel, because you can't delegate their name servers (NS) to Cloudflare.** Use your own domain (you can get one from Cloudflare Registrar from about \$4-\$5 a year).
+> - **If you want to keep using a DuckDNS name you already have**, choose [**Pattern B (Caddy / Nginx + forwarding 80/443 on your router)**](#pattern-b-home-server--reverse-proxy-caddy--nginx).
+> - **Where to point the Public Hostname (route)**: in the single-container setup, `cloudflared` and Tesroid run in the same container, so set the Service Type to **`HTTP`** and the URL to **`localhost:8080`** (or `http://localhost:8080`). Also confirm that **WebSockets** is on in the Cloudflare dashboard's **Network** settings (on by default).
+> - If you just want to try the HTTPS connection before buying a domain, use **Quick Tunnels** below.
 
-1. Cloudflare ダッシュボードで独自ドメインを用意（購入または移譲）し、[Zero Trust ダッシュボード](https://one.dash.cloudflare.com/) の **Networks** ➔ **Tunnels** ➔ **Create a tunnel** からトンネルを作成します。
-2. コネクタインストール画面に表示される **`eyJh...` で始まるトークン文字列のみ** をコピーし、`.env` の `TUNNEL_TOKEN` に設定します（秘密情報のため `.env` は `chmod 600` で保護し、リポジトリやスクリーンショットに含めないでください）。
-3. トンネルの **Public Hostname（ルート）** で公開ドメイン（サブドメイン空欄ならルートドメイン）を設定し、Service に `HTTP` / `localhost:8080` を指定します。
-4. `docker compose -f docker-compose.prebuilt.yml up -d` で起動すると内蔵 `cloudflared` が接続され、トンネル一覧のステータスが「非アクティブ（Inactive）」から **「正常（HEALTHY）」** に変わります。詳しくは [docs/QUICKSTART.md](QUICKSTART.md) を参照してください。
+1. Get a domain in the Cloudflare dashboard (buy one or move one over), then create a tunnel in the [Zero Trust dashboard](https://one.dash.cloudflare.com/) under **Networks** -> **Tunnels** -> **Create a tunnel**.
+2. Copy **only the token string starting with `eyJh...`** from the connector install page and set it as `TUNNEL_TOKEN` in `.env`. (It's a secret: protect `.env` with `chmod 600`, and keep it out of repositories and screenshots.)
+3. In the tunnel's **Public Hostname (route)**, set your public domain (leave the subdomain empty for the root domain) and set the Service to `HTTP` / `localhost:8080`.
+4. Start it with `docker compose -f docker-compose.prebuilt.yml up -d`. The built-in `cloudflared` connects, and the tunnel's status changes from Inactive to **Healthy**. See [docs/QUICKSTART.md](QUICKSTART.md) for details.
 
-#### （補足）ドメイン購入前の動作確認：Quick Tunnels (`trycloudflare.com`)
+#### (Extra) Try it before buying a domain: Quick Tunnels (`trycloudflare.com`)
 
-独自ドメインを取得する前に、まずテスラ車載ブラウザからの HTTPS / WSS 接続とストリーミング動作だけを確認したい場合は、アカウント登録やドメイン不要の **Cloudflare Quick Tunnels**（`*.trycloudflare.com`）による一時検証が可能です。
+If you want to check the HTTPS / WSS connection and streaming from the Tesla browser before you own a domain, **Cloudflare Quick Tunnels** (`*.trycloudflare.com`) give you a temporary setup with no account or domain.
 
-Tesroid コンテナが起動している状態で以下のコマンドを実行すると、コンソールに一時的な HTTPS 公開 URL（`https://xxxx-xxxx.trycloudflare.com`）が表示されます：
+With the Tesroid container running, run this command and the console prints a temporary HTTPS URL (`https://xxxx-xxxx.trycloudflare.com`):
 
 ```bash
 docker compose exec tesroid cloudflared tunnel --no-autoupdate --url http://localhost:8080
 ```
 
 > [!NOTE]
-> Quick Tunnels はコマンドを終了（`Ctrl+C`）または再起動するたびに URL が変わり、稼働保証（SLA）もないため **一時的な動作確認専用** です。日常運用には上記の `TUNNEL_TOKEN`（独自ドメイン）構成、またはパターン B を使用してください。
+> A Quick Tunnel's URL changes every time you stop the command (`Ctrl+C`) or restart it, and there's no uptime guarantee, so it's **for temporary testing only**. For everyday use, use the `TUNNEL_TOKEN` setup with your own domain above, or Pattern B.
 
 <details>
-<summary>（参考）別コンテナで cloudflared を起動する構成（ローカルビルド版等で分離したい場合）</summary>
+<summary>(Reference) Running cloudflared in a separate container (to keep it apart from a locally built image, etc.)</summary>
 
-`cloudflared` を Tesroid コンテナと分離してサイドカー起動する場合は、`docker-compose.yml` に以下を追加します。
-Public Hostname の **URL** には、同一 Docker Compose ネットワーク内の **`http://tesroid:8080` を第一推奨** として指定してください（`http://host.docker.internal:9001` を使用する場合は、Linux 環境の Docker では `cloudflared` サービス側に `extra_hosts: ["host.docker.internal:host-gateway"]` の指定が必要になる場合があります）。
+To run `cloudflared` as a sidecar separate from the Tesroid container, add the following to `docker-compose.yml`.
+For the Public Hostname **URL**, **`http://tesroid:8080` on the same Docker Compose network is the first choice** (if you use `http://host.docker.internal:9001` instead, Docker on Linux may need `extra_hosts: ["host.docker.internal:host-gateway"]` on the `cloudflared` service).
 
 ```yaml
 services:
   tesroid:
-    # (既存の tesroid サービス定義)
+    # (your existing tesroid service definition)
     ports:
-      - "127.0.0.1:9001:8080" # ローカルホストからのみアクセス許可
+      - "127.0.0.1:9001:8080" # only allow access from localhost
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -109,8 +109,8 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      - TUNNEL_TOKEN=eyJh... # Cloudflareダッシュボードで取得したトークン
-    # host.docker.internal を使う場合のみ有効化:
+      - TUNNEL_TOKEN=eyJh... # the token from the Cloudflare dashboard
+    # only enable this if you use host.docker.internal:
     # extra_hosts:
     #   - "host.docker.internal:host-gateway"
 ```
@@ -119,33 +119,33 @@ services:
 
 ---
 
-### パターン B: 自宅サーバー + リバースプロキシ (Caddy / Nginx)
+### Pattern B: Home server + reverse proxy (Caddy / Nginx)
 
-自宅にグローバルIPがあり、ルーターでポート 80 / 443 のポートフォワーディングが可能な場合の構成です。
+Use this if your home connection has a public IP and your router can forward ports 80 / 443.
 
-#### 1. ルーターのポート開放
-- ルーターの管理画面を開き、外部ポート `80` および `443` を、Tesroid またはリバースプロキシが稼働するサーバーのローカル IP（例: `<SERVER_LOCAL_IP>`）へ転送（ポートフォワーディング）します。
+#### 1. Forward the ports on your router
+- Open your router's admin page and forward external ports `80` and `443` to the local IP (for example `<SERVER_LOCAL_IP>`) of the server running Tesroid or the reverse proxy.
 
-#### 2. Caddy による自動 SSL 構成 (超簡単・推奨)
-Caddy は Let's Encrypt / ZeroSSL の証明書取得・自動更新を完全自動化します。設定ファイルは数行で完結します。
+#### 2. Automatic SSL with Caddy (very easy, recommended)
+Caddy fully automates getting and renewing Let's Encrypt / ZeroSSL certificates. The config is only a few lines.
 
 `Caddyfile`:
 ```caddy
 tesroid.your-domain.com {
-    # 自動的にLet's EncryptでHTTPS証明書を取得・適用します
+    # Gets and applies a Let's Encrypt HTTPS certificate automatically
 
     reverse_proxy 127.0.0.1:9001 {
-        # WebSocket UpgradeはCaddyが自動的にハンドリングします
+        # Caddy handles the WebSocket upgrade automatically
         flush_interval -1
     }
 }
 ```
 
-#### 3. Nginx による構成
-既存の Nginx サーバーがある場合は、以下の設定スニペットを `/etc/nginx/conf.d/tesroid.conf` に追加します。
+#### 3. Setup with Nginx
+If you already have an Nginx server, add this snippet to `/etc/nginx/conf.d/tesroid.conf`.
 
 ```nginx
-# WebSocket コネクション用のマッピング
+# Mapping for WebSocket connections
 map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;
@@ -154,7 +154,7 @@ map $http_upgrade $connection_upgrade {
 server {
     listen 80;
     server_name tesroid.your-domain.com;
-    # HTTP から HTTPS への自動リダイレクト
+    # Redirect HTTP to HTTPS
     return 301 https://$host$request_uri;
 }
 
@@ -162,7 +162,7 @@ server {
     listen 443 ssl http2;
     server_name tesroid.your-domain.com;
 
-    # SSL 証明書パス (certbot / Let's Encrypt 等)
+    # SSL certificate paths (certbot / Let's Encrypt, etc.)
     ssl_certificate     /etc/letsencrypt/live/tesroid.your-domain.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/tesroid.your-domain.com/privkey.pem;
 
@@ -173,22 +173,22 @@ server {
         proxy_pass http://127.0.0.1:9001;
         proxy_http_version 1.1;
 
-        # WebSocket 接続の必須設定
+        # Required for WebSocket connections
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
 
-        # クライアント実IPの透過
+        # Pass the real client IP through
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
 
         # =========================================================
-        # ⚠️ 超低遅延ストリーミングのための必須設定 (極めて重要)
+        # ⚠️ Required for ultra-low-latency streaming (very important)
         # =========================================================
-        proxy_buffering off;             # プロキシ側のバッファリングを完全停止
+        proxy_buffering off;             # fully disable proxy buffering
         proxy_request_buffering off;
-        proxy_read_timeout 86400s;       # 24時間切断防止
+        proxy_read_timeout 86400s;       # 24 hours, so connections aren't cut
         proxy_send_timeout 86400s;
     }
 }
@@ -196,66 +196,66 @@ server {
 
 ---
 
-### パターン C: クラウド VM / VPS (ConoHa, さくらのVPS, AWS, Linode等)
+### Pattern C: Cloud VM / VPS (DigitalOcean, Linode, AWS, etc.)
 
-クラウド上の Linux インスタンス（VPS）上で動作させる場合です。
+Use this when running on a Linux instance (VPS) in the cloud.
 
-#### 1. クラウド側のファイアウォール設定 (セキュリティグループ / UFW)
-Tesroid コンテナのポート（`9001`）を直接インターネットに晒さず、**ポート `80` と `443` のみを外部公開** します。
+#### 1. Cloud-side firewall (security group / UFW)
+Don't expose the Tesroid container's port (`9001`) to the internet directly. **Open only ports `80` and `443`.**
 
 ```bash
-# Ubuntu UFW の場合
+# With Ubuntu UFW
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw allow 22/tcp    # SSH
-sudo ufw allow 80/tcp    # HTTP (Let's Encrypt認証用)
+sudo ufw allow 80/tcp    # HTTP (for Let's Encrypt validation)
 sudo ufw allow 443/tcp   # HTTPS (Tesroid WebUI / WSS)
 sudo ufw enable
 ```
 
-#### 2. ドメインの A レコード設定
-お名前.com や Cloudflare で、ドメインの A レコードに VPS のグローバル IP アドレスを登録します。
+#### 2. Set the domain's A record
+At your registrar or Cloudflare, add an A record pointing the domain to the VPS's public IP address.
 ```
 tesroid.your-domain.com.  IN  A  <VPS_GLOBAL_IP>
 ```
 
-#### 3. Caddy または Nginx の起動
-パターン B と同様に Caddy または Nginx を起動すれば、即座に HTTPS 化された環境が完成します。
+#### 3. Start Caddy or Nginx
+Start Caddy or Nginx the same way as in Pattern B and you immediately have an HTTPS setup.
 
 ---
 
-## 3. VPN (Tailscale 等) についての補足ナレッジ
+## 3. A note on VPNs (Tailscale, etc.)
 
-「Tailscale や WireGuard で完全閉域網にしたい」というご要望をいただくことがありますが、**テスラ車載ブラウザ単体では VPN に接続できません**（テスラ OS 上にアプリをインストールできないため）。
+People sometimes ask for a fully private network with Tailscale or WireGuard, but **the Tesla browser can't connect to a VPN by itself** (you can't install apps on the Tesla OS).
 
-どうしてもプライベート VPN 経由で通信したい場合は、以下の車内ルーター構成をとる必要があります：
+If you really want traffic to go over a private VPN, you'd need an in-car router setup like this:
 ```
-[ Tesla 車載モニター ]
-        │ (Wi-Fi 接続)
+[ Tesla in-car display ]
+        │ (Wi-Fi)
         ▼
-[ 車内ポータブルルーター (GL.iNet等) ] <-- ルーター内で Tailscale / WireGuard クライアントを常時稼働
-        │ (セルラー回線 / スマホテザリング)
+[ In-car portable router (GL.iNet, etc.) ] <-- runs a Tailscale / WireGuard client all the time
+        │ (cellular / phone tethering)
         ▼
-[ 自宅 / クラウドサーバー (Tailscale サブネットルーター) ]
+[ Home / cloud server (Tailscale subnet router) ]
         ▼
-[ Tesroid コンテナ ]
+[ Tesroid container ]
 ```
-この構成をとる場合でも、テスラ車載ブラウザがセキュアコンテキストを要求するため、ローカル IP（`http://<SERVER_LOCAL_IP>`）直接アクセスでは WebCodecs が動作しません。
-Tailscale の **MagicDNS + HTTPS 機能（`*.ts.net`）** を利用して有効な SSL 証明書付きドメインを割り当てる必要があります。
+Even with that setup, the Tesla browser requires a secure context, so reaching a local IP (`http://<SERVER_LOCAL_IP>`) directly won't enable WebCodecs.
+You'd need to use Tailscale's **MagicDNS + HTTPS (`*.ts.net`)** to get a domain with a valid SSL certificate.
 
 ---
 
-## 4. 疎通・動作確認チェックリスト
+## 4. Connectivity and function checklist
 
-設定が完了したら、テスラ車からアクセスする前に PC / スマートフォンから以下の順に動作確認を行ってください。
+Once it's set up, check the following in order from a PC or phone before you try from the car.
 
-- [ ] **1. HTTPS アクセス**:
-  ブラウザで `https://tesroid.your-domain.com/` を開いた際、アドレスバーに鍵マーク（SSL証明書が有効）が表示されるか。
-- [ ] **2. 初期セットアップウィザード (PIN 設定)**:
-  初回アクセス時に PIN コード（半角数字 4〜8 桁）の設定画面が表示され、正常に登録完了できるか。
-- [ ] **3. WebSocket (WSS) 接続**:
-  ブラウザの DevTools（F12）➔「Network」タブ ➔「WS」フィルタで、WebSocket コネクションが `101 Switching Protocols` で接続継続されているか。
-- [ ] **4. 映像・音声ストリーミング**:
-  PIN 入力後、X11 仮想画面（Google Chrome）が `<canvas>` 上にスムーズに表示され、YouTube 等の音声が再生されるか。
-- [ ] **5. テスラ車載ブラウザでのテスト**:
-  テスラ車内のブラウザで URL を開き、動画が再生されること、Dレンジ（ギア投入）で走行しても動画が停止しないことを確認。
+- [ ] **1. HTTPS access**:
+  When you open `https://tesroid.your-domain.com/` in a browser, does the address bar show a padlock (valid SSL certificate)?
+- [ ] **2. Initial setup wizard (set a PIN)**:
+  On the first visit, does the PIN setup screen (4-8 digits) appear, and can you register one without errors?
+- [ ] **3. WebSocket (WSS) connection**:
+  In the browser's DevTools (F12) -> "Network" tab -> "WS" filter, does the WebSocket connection stay open with `101 Switching Protocols`?
+- [ ] **4. Video and audio streaming**:
+  After entering the PIN, does the X11 virtual screen (Google Chrome) show up smoothly on the `<canvas>`, and does audio from YouTube and so on play?
+- [ ] **5. Test in the Tesla browser**:
+  Open the URL in the Tesla's browser and confirm video plays and does not stop when you shift into gear and drive off (D range).
