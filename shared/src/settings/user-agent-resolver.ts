@@ -277,7 +277,7 @@ export function resolveEffectiveUserAgent(
 
   return {
     presetId: "default",
-    presetName: "標準 (Linux / Chrome)",
+    presetName: "Standard (Linux / Chrome)",
     userAgent: "",
     isDefault: true,
     source: "default",

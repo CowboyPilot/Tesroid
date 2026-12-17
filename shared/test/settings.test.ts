@@ -90,7 +90,7 @@ describe("shared/settings (Spec 01, 05, 06, 07)", () => {
       ok: true,
       value: {
         pin: "1234",
-        timezone: "Asia/Tokyo",
+        timezone: "America/New_York",
         qualityPreset: null,
         serverPreset: "low_power",
         clientProfile: "standard",
@@ -458,7 +458,7 @@ describe("shared/settings (Spec 01, 05, 06, 07)", () => {
     });
     expect(partial.isSetupCompleted).toBe(false);
     expect(partial.pinHash).toBeNull();
-    expect(partial.timezone).toBe("Asia/Tokyo");
+    expect(partial.timezone).toBe("America/New_York");
     expect(partial.stream.fps).toBe(60);
     expect(partial.stream.videoBitrate).toBe(2_000_000);
     expect(partial.stream.displayScale).toBe(100);

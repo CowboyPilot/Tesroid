@@ -17,14 +17,14 @@ describe("Spec 02 AC-08 セッション継続判定表（共有正典）", () =>
       expected: "CONTINUE",
     },
     {
-      name: "接続中の PRIMARY 権限あり（4009 置換経路） → NEW_SWITCH",
+      name: "Connectingの PRIMARY 権限あり（4009 置換経路） → NEW_SWITCH",
       hasConnectedPrimaryAuthority: true,
       isReloadGraceActive: false,
       sessionContinuationTokenHeld: true,
       expected: "NEW_SWITCH",
     },
     {
-      name: "接続中の ACTING_PRIMARY 権限あり（降格経路） → NEW_SWITCH",
+      name: "Connectingの ACTING_PRIMARY 権限あり（降格経路） → NEW_SWITCH",
       hasConnectedPrimaryAuthority: true,
       isReloadGraceActive: false,
       sessionContinuationTokenHeld: false,
@@ -38,7 +38,7 @@ describe("Spec 02 AC-08 セッション継続判定表（共有正典）", () =>
       expected: "NEW_SWITCH",
     },
     {
-      name: "明示的切断で継続トークン消去済み → NEW_SWITCH",
+      name: "明示的Disconnectで継続トークン消去済み → NEW_SWITCH",
       hasConnectedPrimaryAuthority: false,
       isReloadGraceActive: false,
       sessionContinuationTokenHeld: false,

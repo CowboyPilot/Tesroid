@@ -99,7 +99,7 @@ describe("client/ui & client/state (Spec 01, 02, 07)", () => {
     const control = h.settingsModalRoot.querySelector('[data-testid="settings-display-scale"]');
     expect(control).not.toBeNull();
     // Out-of-range 150 falls back to the default label without a dynamic option
-    expect(control?.textContent).toBe("100% (既定)");
+    expect(control?.textContent).toBe("100% (default)");
 
     control?.click();
     const rows =
@@ -324,7 +324,7 @@ describe("仕様 07 AC-09 VAAPI custom 詳細編集の保存と反映", () => {
       gpuColorConvert: false,
     });
     expect(h.doc.body.querySelector('[data-testid="app-toast"]')?.textContent).toContain(
-      "設定を保存しました",
+      "Settings saved",
     );
 
     // PIN 変更は誤送信防止のため専用のインライン確定ボタンで保存する
@@ -494,7 +494,7 @@ describe("仕様 07 AC-16 設定コンソールの固定ヘッダー高密度構
     expect(h.rest.updatePatches.length).toBe(patchCountBeforeInvalidPin);
     expect(
       h.settingsModalRoot.querySelector('[data-testid="settings-general-error"]')?.textContent,
-    ).toContain("4〜8 桁");
+    ).toContain("4-8 digits");
 
     h.dispose();
   });
@@ -511,7 +511,7 @@ describe("仕様 07 AC-19 グローバル User-Agent 選択とカスタムプリ
     await Promise.resolve();
 
     const globalPicker = h.settingsModalRoot.querySelector('[data-testid="settings-global-ua"]');
-    expect(globalPicker?.textContent).toBe("標準 (Linux / Chrome)");
+    expect(globalPicker?.textContent).toBe("Standard (Linux / Chrome)");
 
     globalPicker?.click();
     const pickerRows =
@@ -519,9 +519,9 @@ describe("仕様 07 AC-19 グローバル User-Agent 選択とカスタムプリ
         .querySelector('[data-testid="picker-settings-global-ua"]')
         ?.querySelectorAll(".picker-option") ?? [];
     expect(pickerRows.map((r) => r.textContent)).toEqual([
-      "標準 (Linux / Chrome)",
+      "Standard (Linux / Chrome)",
       "Windows (Chrome)",
-      "Android (モバイル Chrome)",
+      "Android (mobile Chrome)",
     ]);
 
     pickerRows.find((r) => r.getAttribute("data-option-value") === "windows")?.click();
@@ -582,8 +582,8 @@ describe("仕様 07 AC-20 お気に入り別 User-Agent 選択とバッジ表示
     h.store.openModal({ kind: "settings", activeTab: "browser" });
     await Promise.resolve();
 
-    const tverRow = h.settingsModalRoot.querySelector('[data-testid="favorite-row-tver"]');
-    expect(tverRow?.textContent).toContain("UA: Windows (Chrome)");
+    const plexRow = h.settingsModalRoot.querySelector('[data-testid="favorite-row-plex"]');
+    expect(plexRow?.textContent).toContain("UA: Windows (Chrome)");
 
     const ytRow = h.settingsModalRoot.querySelector('[data-testid="favorite-row-youtube"]');
     expect(ytRow?.textContent).not.toContain("UA:");
@@ -591,14 +591,14 @@ describe("仕様 07 AC-20 お気に入り別 User-Agent 選択とバッジ表示
     // YouTube の編集を開き、タッチ専用ピッカーで Android プリセットを選択して保存
     ytRow?.querySelector('[data-action="fav-edit"]')?.click();
     const editUaBtn = h.settingsModalRoot.querySelector('[data-testid="fav-edit-ua-picker"]');
-    expect(editUaBtn?.textContent).toBe("グローバル設定を使用");
+    expect(editUaBtn?.textContent).toBe("Use global setting");
 
     editUaBtn?.click();
     const rows =
       h.doc.body
         .querySelector('[data-testid="picker-fav-edit-ua"]')
         ?.querySelectorAll(".picker-option") ?? [];
-    expect(rows[0]?.textContent).toBe("グローバル設定を使用");
+    expect(rows[0]?.textContent).toBe("Use global setting");
     rows.find((r) => r.getAttribute("data-option-value") === "android")?.click();
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 
@@ -609,7 +609,7 @@ describe("仕様 07 AC-20 お気に入り別 User-Agent 選択とバッジ表示
     expect(updatedYt?.userAgentPresetId).toBe("android");
     expect(
       h.settingsModalRoot.querySelector('[data-testid="favorite-row-youtube"]')?.textContent,
-    ).toContain("UA: Android (モバイル Chrome)");
+    ).toContain("UA: Android (mobile Chrome)");
 
     h.dispose();
   });

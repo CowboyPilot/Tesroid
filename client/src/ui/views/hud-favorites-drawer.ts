@@ -16,7 +16,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
   const actions = el(doc, "div", { className: "favorites-drawer-actions" }, [
     touchButton(
       doc,
-      "＋ 現在のページを追加",
+      "+ Add current page",
       () => {
         void k.addCurrentPage(state, favorites);
       },
@@ -28,7 +28,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
     ),
     touchButton(
       doc,
-      "編集 / 管理",
+      "Edit / Manage",
       () => {
         k.store.closeDrawer();
         k.store.openSettingsWithAuthCheck();
@@ -37,7 +37,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
     ),
     touchButton(
       doc,
-      "閉じる",
+      "Close",
       () => {
         k.store.closeDrawer();
       },
@@ -64,7 +64,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
     list.appendChild(
       el(doc, "div", {
         className: "hud-favorites-empty",
-        text: "お気に入りが登録されていません。「編集 / 管理」または「現在のページを追加」から追加できます。",
+        text: "No favorites yet. Add some via “Edit / Manage” or “Add current page”.",
       }),
     );
   }
@@ -74,7 +74,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
       "",
       () => {
         k.store.navigateToUrl(fav.url);
-        showToast(doc, `「${fav.title}」を開いています`, "info", 1_800);
+        showToast(doc, `Opening "${fav.title}"`, "info", 1_800);
         k.store.closeDrawer();
       },
       {
@@ -86,7 +86,7 @@ export function buildFavoritesDrawer(k: HudBarKernel, doc: Document, state: AppS
     const safeTitle = escapeHtml(fav.title);
     const safeHost = escapeHtml(hostOf(fav.url));
     btn.innerHTML = fav.isHome
-      ? `<span class="hud-favorite-item-main"><span class="hud-favorite-title">${safeTitle}</span><span class="hud-favorite-home-badge">ホーム</span></span><span class="hud-favorite-host">${safeHost}</span>`
+      ? `<span class="hud-favorite-item-main"><span class="hud-favorite-title">${safeTitle}</span><span class="hud-favorite-home-badge">Home</span></span><span class="hud-favorite-host">${safeHost}</span>`
       : `<span class="hud-favorite-item-main"><span class="hud-favorite-title">${safeTitle}</span></span><span class="hud-favorite-host">${safeHost}</span>`;
     list.appendChild(btn);
   }

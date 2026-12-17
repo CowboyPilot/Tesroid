@@ -73,8 +73,8 @@ export class PinAndStatusViews {
             { className: "screen-card status-card", attrs: { "data-testid": "route-connecting" } },
             [
               el(doc, "div", { className: "spinner" }),
-              el(doc, "h2", { text: "接続中..." }),
-              el(doc, "p", { text: "Tesroid サーバーへ接続しています。" }),
+              el(doc, "h2", { text: "Connecting..." }),
+              el(doc, "p", { text: "Connecting to your Tesroid server." }),
             ],
           ),
         );
@@ -91,9 +91,9 @@ export class PinAndStatusViews {
             },
             [
               svgSpan(doc, ICONS.alertLarge),
-              el(doc, "h2", { text: "接続エラー" }),
+              el(doc, "h2", { text: "Connection error" }),
               el(doc, "p", {
-                text: "サーバーに接続できません（ロックアウト停止中または起動中の可能性があります）。",
+                text: "Can't reach the server. It may be locked out or still starting up.",
               }),
               ...(state.errorBanner !== null
                 ? [el(doc, "div", { className: "error-banner", text: state.errorBanner })]
@@ -101,7 +101,7 @@ export class PinAndStatusViews {
               el(doc, "div", { className: "row-actions" }, [
                 touchButton(
                   doc,
-                  "再試行",
+                  "Retry",
                   () => {
                     void this.store.bootstrap();
                   },
@@ -121,24 +121,24 @@ export class PinAndStatusViews {
             { className: "screen-card lockout-card", attrs: { "data-testid": "route-locked" } },
             [
               svgSpan(doc, ICONS.alertLarge),
-              el(doc, "h2", { className: "lockout-title", text: "セキュリティロックアウト" }),
+              el(doc, "h2", { className: "lockout-title", text: "Security lockout" }),
               el(doc, "p", {
-                text: "PIN 認証の連続失敗回数が上限（10 回）に達したため、ブルートフォース攻撃保護のためサーバーが停止しました。",
+                text: "The server locked itself after 10 wrong PINs in a row, to guard against brute-force attacks.",
               }),
               el(doc, "div", { className: "lockout-steps" }, [
                 el(doc, "div", {
                   className: "lockout-steps__heading",
-                  text: "解除手順（管理者向け）",
+                  text: "How to unlock (admin)",
                 }),
                 el(doc, "ol", {}, [
                   el(doc, "li", {}, [
-                    "サーバー永続ボリューム内の ",
+                    "Delete ",
                     el(doc, "code", { text: "lockout.json" }),
-                    " を削除してください。",
+                    " from the server's persistent volume.",
                   ]),
                   el(doc, "li", {}, [
                     el(doc, "code", { text: "docker compose restart" }),
-                    " 等でコンテナを再起動してください。",
+                    " or similar to restart the container.",
                   ]),
                 ]),
               ]),
@@ -161,14 +161,14 @@ export class PinAndStatusViews {
             },
             [
               svgSpan(doc, ICONS.monitor),
-              el(doc, "h2", { text: "接続が引き継がれました" }),
+              el(doc, "h2", { text: "Signed in somewhere else" }),
               el(doc, "p", {
-                text: "新しい接続（別タブまたは再接続）に引き継がれました。自動再接続は停止しています。",
+                text: "A newer connection (another tab or a reconnect) replaced this one, so auto-reconnect is off.",
               }),
               el(doc, "div", { className: "row-actions" }, [
                 touchButton(
                   doc,
-                  "再接続する",
+                  "Reconnect",
                   () => {
                     this.store.reconnectFromSuperseded();
                   },
@@ -179,7 +179,7 @@ export class PinAndStatusViews {
                 ),
                 touchButton(
                   doc,
-                  "PIN 画面へ戻る",
+                  "Back to PIN screen",
                   () => {
                     this.store.returnToPin();
                   },
@@ -202,16 +202,16 @@ export class PinAndStatusViews {
             },
             [
               svgSpan(doc, ICONS.alertLarge),
-              el(doc, "h2", { text: "セッション競合エラー" }),
+              el(doc, "h2", { text: "Another screen is connected" }),
               el(doc, "p", {
                 text:
                   state.lastCloseReason ??
-                  "他の端末または新しいプライマリセッションが接続されたため、この接続は終了しました。",
+                  "This connection was closed because another device or a new primary session connected.",
               }),
               el(doc, "div", { className: "row-actions" }, [
                 touchButton(
                   doc,
-                  "PIN 画面へ戻る",
+                  "Back to PIN screen",
                   () => {
                     this.store.returnToPin();
                   },
@@ -243,7 +243,7 @@ export class PinAndStatusViews {
         className: this.menuOpen ? "pin-menu-btn is-open" : "pin-menu-btn",
         attrs: {
           type: "button",
-          "aria-label": "メニュー",
+          "aria-label": "Menu",
           "data-action": "toggle-pin-menu",
         },
       },
@@ -281,8 +281,8 @@ export class PinAndStatusViews {
             doc,
             "pin-menu-item pin-menu-item--rear",
             ICONS.monitor,
-            "後席モニター（待ち受け）で接続",
-            "前席の接続開始と同時に自動で視聴開始",
+            "Connect as rear-seat display (standby)",
+            "Starts automatically when the front display connects",
             "connect-rear-standby",
             () => {
               this.menuOpen = false;
@@ -296,12 +296,12 @@ export class PinAndStatusViews {
               ? "pin-menu-item pin-menu-item--settings"
               : "pin-menu-item pin-menu-item--settings btn--disabled-look",
             ICONS.settings,
-            "設定・管理コンソール",
-            "PIN 入力後に設定・ログ画面を開く",
+            "Settings & admin console",
+            "Enter your PIN to open settings and logs",
             "open-settings-from-pin",
             () => {
               if (!isValidPin(this.pinBuffer)) {
-                showToast(doc, "設定コンソールは PIN を 4 桁以上入力してから開けます", "info");
+                showToast(doc, "Enter at least 4 PIN digits to open the settings console", "info");
                 return;
               }
               this.menuOpen = false;
@@ -312,8 +312,8 @@ export class PinAndStatusViews {
             doc,
             "pin-menu-item pin-menu-item--guide",
             ICONS.help,
-            "使い方・オンボーディングガイド",
-            "初期設定や基本操作・HUD の見方を確認",
+            "How to use / onboarding guide",
+            "Review initial setup, basic controls and the HUD",
             "open-guide-from-pin",
             () => {
               this.menuOpen = false;
@@ -333,11 +333,11 @@ export class PinAndStatusViews {
     const statusArea = el(doc, "div", { className: "pin-status-area" }, [
       el(doc, "div", {
         className: this.pinBuffer.length > 0 ? "pin-display" : "pin-display pin-display--empty",
-        text: this.pinBuffer.length > 0 ? "●".repeat(this.pinBuffer.length) : "PINを入力",
+        text: this.pinBuffer.length > 0 ? "●".repeat(this.pinBuffer.length) : "Enter PIN",
         attrs: { "data-testid": "pin-display" },
       }),
       el(doc, "div", { className: "pin-attempts-row" }, [
-        el(doc, "span", { text: "残り試行可能回数:" }),
+        el(doc, "span", { text: "Attempts remaining:" }),
         el(doc, "span", {
           className: isWarning ? "attempts-badge attempts-badge--warn" : "attempts-badge",
           text: `${state.remainingPinAttempts} / ${AUTH_SECURITY_CONSTANTS.maxConsecutiveFailures}`,
@@ -377,7 +377,7 @@ export class PinAndStatusViews {
       { value: "7", label: "7", cls: "keypad-btn" },
       { value: "8", label: "8", cls: "keypad-btn" },
       { value: "9", label: "9", cls: "keypad-btn" },
-      { value: "クリア", label: "C", cls: "keypad-btn keypad-btn--clear" },
+      { value: "Clear", label: "C", cls: "keypad-btn keypad-btn--clear" },
       { value: "0", label: "0", cls: "keypad-btn" },
       { value: "⌫", label: "⌫", cls: "keypad-btn keypad-btn--backspace" },
     ];
@@ -404,7 +404,7 @@ export class PinAndStatusViews {
       actions.appendChild(
         touchButton(
           doc,
-          "メインとして接続",
+          "Connect as primary",
           () => {
             this.submitPin("PRIMARY");
           },
@@ -414,7 +414,7 @@ export class PinAndStatusViews {
       actions.appendChild(
         touchButton(
           doc,
-          "セカンドディスプレイとして接続",
+          "Connect as second display",
           () => {
             this.submitPin("SECONDARY");
           },
@@ -425,7 +425,7 @@ export class PinAndStatusViews {
       actions.appendChild(
         touchButton(
           doc,
-          "ストリーミング接続開始 ➔",
+          "Start streaming ➔",
           () => {
             this.submitPin("PRIMARY");
           },
@@ -468,7 +468,7 @@ export class PinAndStatusViews {
 
   private handleKeypadPress(key: string): void {
     this.localError = null;
-    if (key === "クリア") {
+    if (key === "Clear") {
       this.pinBuffer = "";
     } else if (key === "⌫") {
       this.pinBuffer = this.pinBuffer.slice(0, -1);
@@ -480,7 +480,7 @@ export class PinAndStatusViews {
 
   private submitPin(mode: "PRIMARY" | "SECONDARY"): void {
     if (!isValidPin(this.pinBuffer)) {
-      this.localError = "PIN は 4〜8 桁の半角数字で入力してください";
+      this.localError = "PIN must be 4-8 digits";
       this.render(this.store.getState());
       return;
     }

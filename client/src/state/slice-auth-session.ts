@@ -164,7 +164,9 @@ export class AuthSessionSlice {
           ? result.data.remainingAttempts
           : this.ctx.getState().remainingPinAttempts;
       this.ctx.dispatch({ type: "SET_PIN_ATTEMPTS", remainingAttempts: remaining });
-      const message = !result.ok ? result.error : (result.data.error ?? "PIN 認証に失敗しました");
+      const message = !result.ok
+        ? result.error
+        : (result.data.error ?? "PIN authentication failed");
       this.ctx.dispatch({ type: "SET_ERROR_BANNER", message });
       if (remaining <= 0) {
         this.ctx.clearOperationalTimers();

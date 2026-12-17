@@ -10,9 +10,9 @@ export function buildOnboardingGuideElement(doc: Document): HTMLElement {
 
   root.appendChild(
     el(doc, "div", { className: "onboarding-hero" }, [
-      el(doc, "h2", { text: "Tesroid へようこそ" }),
+      el(doc, "h2", { text: "Welcome to Tesroid" }),
       el(doc, "p", {
-        text: "テスラ車載ディスプレイのタッチ操作のみで安全・快適に使える専用クラウドブラウザです。WebCodecs 直接描画により低遅延かつ高画質な動画視聴を実現します。",
+        text: "A cloud browser built for the Tesla touchscreen. Everything works by touch, and direct WebCodecs rendering keeps video smooth and sharp.",
       }),
     ]),
   );
@@ -21,41 +21,41 @@ export function buildOnboardingGuideElement(doc: Document): HTMLElement {
     el(doc, "div", { className: "onboarding-callout onboarding-callout--ssl" }, [
       svgSpan(doc, ICONS.lock),
       el(doc, "div", {}, [
-        el(doc, "strong", { text: "公的 CA 証明書による HTTPS / WSS 接続が必要です" }),
+        el(doc, "strong", { text: "You need HTTPS with a real certificate" }),
         el(doc, "span", {
-          text: "車載ブラウザで WebCodecs を動作させるため、Cloudflare Tunnel やリバースプロキシ経由の有効な HTTPS 環境からアクセスしてください。",
+          text: "The Tesla browser only runs WebCodecs over valid HTTPS, so reach this server through Cloudflare Tunnel or a reverse proxy.",
         }),
       ]),
     ]),
   );
 
   const featureSection = el(doc, "div", {}, [
-    el(doc, "div", { className: "onboarding-section-title", text: "主な機能" }),
+    el(doc, "div", { className: "onboarding-section-title", text: "Key features" }),
   ]);
   const featureGrid = el(doc, "div", { className: "onboarding-feature-grid" }, [
     featureCard(
       doc,
       ICONS.zap,
-      "WebCodecs 直接描画",
-      "H.264 / Opus を車載ブラウザ上で直接デコードし、低遅延・高画質で再生します。",
+      "Direct WebCodecs rendering",
+      "H.264 video and Opus audio are decoded right in the car for smooth, low-latency playback.",
     ),
     featureCard(
       doc,
       ICONS.globe,
-      "プロファイル & 設定永続化",
-      "ログイン状態・お気に入り・画質設定はすべてサーバー側で安全に保持されます。",
+      "Remembers your setup",
+      "Logins, favorites and quality settings are kept safely on your server.",
     ),
     featureCard(
       doc,
       ICONS.power,
-      "自動省電力スタンバイ",
-      "未使用時や停止ボタンからブラウザとエンコーダを休止し、ホスト負荷を抑えます。",
+      "Auto sleep",
+      "Chrome and the encoder pause when nobody is watching or when you tap Stop, so your server stays idle.",
     ),
     featureCard(
       doc,
       ICONS.lock,
-      "PIN 認証 & ロックアウト保護",
-      "4〜8 桁の PIN 認証に加え、連続 10 回失敗でサーバーを保護停止します。",
+      "PIN login & lockout",
+      "Sign in with a 4-8 digit PIN. After 10 wrong tries in a row, the server locks itself.",
     ),
   ]);
   featureSection.appendChild(featureGrid);
@@ -65,46 +65,46 @@ export function buildOnboardingGuideElement(doc: Document): HTMLElement {
     el(doc, "div", { className: "onboarding-callout onboarding-callout--kbd" }, [
       svgSpan(doc, ICONS.keyboard),
       el(doc, "div", {}, [
-        el(doc, "strong", { text: "タッチ操作・車載ソフトウェアキーボード入力" }),
+        el(doc, "strong", { text: "Touch & keyboard input" }),
         el(doc, "span", {
-          text: "画面上のタップ・スクロールに加え、上部 HUD のキーボードボタンから車載キーボードで文字入力・送信・Enter・Backspace・Tab を操作できます。",
+          text: "Tap and scroll right on the screen. For typing, use the keyboard button in the top bar to bring up the car's keyboard (it also has Enter, Backspace and Tab).",
         }),
       ]),
     ]),
   );
 
   const hudSection = el(doc, "div", {}, [
-    el(doc, "div", { className: "onboarding-section-title", text: "上部 HUD バーの見方と操作" }),
+    el(doc, "div", { className: "onboarding-section-title", text: "What the top bar does" }),
     el(doc, "div", { className: "onboarding-hud-list" }, [
       hudRow(
         doc,
         ICONS.power,
-        "停止・電源",
-        "省電力 & リソース制御モーダルを開きます（ワンタップ停止・再起動・切断）。",
+        "Stop / Power",
+        "Opens the power menu: stop, restart or disconnect.",
       ),
       hudRow(
         doc,
         ICONS.signal,
-        "通信・LIVE 同期",
-        "4 段階の電波メーター・RTT と LIVE 状態を表示。LIVE ボタンで映像と音声を即時再同期します。",
+        "Signal / LIVE sync",
+        "Shows signal strength, ping and LIVE status. Tap LIVE to jump back to the latest picture and sound.",
       ),
       hudRow(
         doc,
         ICONS.zap,
-        "FPS / ビットレート",
-        "24 / 30 / 60 FPS と 0.25M〜2.0M の映像ビットレートを 1 タップで循環切替できます。",
+        "FPS / Bitrate",
+        "Tap to cycle through 24 / 30 / 60 FPS and 0.25M-2.0M video quality.",
       ),
       hudRow(
         doc,
         ICONS.star,
-        "ナビ / お気に入り",
-        "戻る・ホーム・お気に入りドロワーに加え、YouTube 表示時は専用検索バーが自動表示されます。",
+        "Navigation / Favorites",
+        "Back, Home and your Favorites. A YouTube search bar also shows up when you're on YouTube.",
       ),
       hudRow(
         doc,
         ICONS.settings,
-        "設定・品質統計",
-        "お気に入り管理、表示拡大率・先行バッファ深度、エンコーダ詳細や品質メトリクスを確認できます。",
+        "Settings / Quality stats",
+        "Edit favorites, change zoom and buffering, and check encoder and quality stats.",
       ),
     ]),
   ]);
@@ -114,9 +114,9 @@ export function buildOnboardingGuideElement(doc: Document): HTMLElement {
     el(doc, "div", { className: "onboarding-callout onboarding-callout--rear" }, [
       svgSpan(doc, ICONS.monitor),
       el(doc, "div", {}, [
-        el(doc, "strong", { text: "後席モニター同時視聴 & 待ち受けモード" }),
+        el(doc, "strong", { text: "Back-seat screen & standby" }),
         el(doc, "span", {
-          text: "PIN 画面右上メニューの「後席モニターで接続」を使うと、前席（プライマリ）不在時は省電力状態を維持して待機し、前席の接続と同時に自動視聴を開始します。",
+          text: "Pick “Connect as rear-seat display” from the menu at the top right of the PIN screen. It waits quietly until the front screen connects, then starts playing on its own.",
         }),
       ]),
     ]),

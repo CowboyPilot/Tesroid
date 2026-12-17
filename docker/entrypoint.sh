@@ -52,11 +52,11 @@ if [[ -z "${DISPLAY}" ]]; then
 fi
 export DISPLAY
 
-LOCALE="$(trim_whitespace "${LOCALE:-ja-JP}")"
-export LOCALE="${LOCALE:-ja-JP}"
+LOCALE="$(trim_whitespace "${LOCALE:-en-US}")"
+export LOCALE="${LOCALE:-en-US}"
 
-TZ="$(trim_whitespace "${TZ:-Asia/Tokyo}")"
-export TZ="${TZ:-Asia/Tokyo}"
+TZ="$(trim_whitespace "${TZ:-America/New_York}")"
+export TZ="${TZ:-America/New_York}"
 
 BUFFER_HOLD_EXPIRE_MINUTES="$(trim_whitespace "${BUFFER_HOLD_EXPIRE_MINUTES:-10}")"
 validate_positive_int "BUFFER_HOLD_EXPIRE_MINUTES" "${BUFFER_HOLD_EXPIRE_MINUTES}"

@@ -447,7 +447,7 @@ describe("server/domains/browser (Spec 06)", () => {
       expect(args).toContain("--app=https://tver.jp");
       expect(args).toContain(`--lang=${DEFAULT_LOCALE}`);
       // 仕様 06 §2.1: Accept-Language 順序リストを起動引数で明示する。
-      expect(args).toContain("--accept-lang=ja-JP,ja,en-US,en");
+      expect(args).toContain("--accept-lang=en-US,en");
       expect(args).toContain("--password-store=basic");
       // 車載表示・タッチ能力・耐障害フラグは常に含める（仕様 06 AC-11）。
       for (const required of [
@@ -519,8 +519,8 @@ describe("server/domains/browser (Spec 06)", () => {
       expect(chromeEnv.PULSE_SERVER).toBe("unix:/tmp/pulse-socket");
       // 既定シンクへの暗黙依存を排除し、仮想シンクへ明示バインドする（仕様 06 AC-10）。
       expect(chromeEnv.PULSE_SINK).toBe(VIRTUAL_SINK_NAME);
-      expect(chromeEnv.LANG).toBe("ja_JP.UTF-8");
-      expect(chromeEnv.TZ).toBe("Asia/Tokyo");
+      expect(chromeEnv.LANG).toBe("en_US.UTF-8");
+      expect(chromeEnv.TZ).toBe("America/New_York");
 
       const clock = new FakeClock();
       const jsonStore = new FakeAtomicJsonStore();
@@ -1716,7 +1716,7 @@ describe("server/domains/browser (Spec 06)", () => {
       await h.service.applyUserAgentSettings();
       expect(h.cdp.userAgentOverrides.at(-1)?.userAgent).toBe("");
 
-      const tverFav = h.settings.getCurrent().favorites.find((f) => f.id === "tver");
+      const tverFav = h.settings.getCurrent().favorites.find((f) => f.id === "plex");
       const ytFav = h.settings.getCurrent().favorites.find((f) => f.id === "youtube");
       expect(tverFav).toBeDefined();
       expect(ytFav).toBeDefined();
@@ -1736,7 +1736,7 @@ describe("server/domains/browser (Spec 06)", () => {
       const h = await createCrashRestartHarness();
       await h.service.start();
 
-      const tverFav = h.settings.getCurrent().favorites.find((f) => f.id === "tver");
+      const tverFav = h.settings.getCurrent().favorites.find((f) => f.id === "plex");
       expect(tverFav).toBeDefined();
 
       const reloadsBefore = h.cdp.reloadCount;

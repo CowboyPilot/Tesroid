@@ -71,11 +71,13 @@ export class ViewportOverlayView {
           [
             el(doc, "div", { className: "notice-card" }, [
               svgSpan(doc, ICONS.monitor),
-              el(doc, "h2", { text: "後席待機中" }),
-              el(doc, "p", { text: "前席（プライマリ）が接続すると自動で視聴を開始します。" }),
+              el(doc, "h2", { text: "Rear-seat standby" }),
+              el(doc, "p", {
+                text: "Playback starts automatically when the front (primary) display connects.",
+              }),
               touchButton(
                 doc,
-                "切断",
+                "Disconnect",
                 () => {
                   this.store.disconnectExplicit();
                 },
@@ -107,7 +109,7 @@ export class ViewportOverlayView {
         actions.appendChild(
           touchButton(
             doc,
-            "復帰",
+            "Resume",
             () => {
               void this.store.resumeSystem();
             },
@@ -118,7 +120,7 @@ export class ViewportOverlayView {
       actions.appendChild(
         touchButton(
           doc,
-          "切断",
+          "Disconnect",
           () => {
             this.store.disconnectExplicit();
           },
@@ -130,11 +132,11 @@ export class ViewportOverlayView {
       overlay.appendChild(
         el(doc, "div", { className: "notice-card" }, [
           el(doc, "div", { className: "spinner", attrs: { "data-testid": "overlay-spinner" } }),
-          el(doc, "h2", { text: "スリープ中" }),
+          el(doc, "h2", { text: "Sleeping" }),
           el(doc, "p", {
             text: isPrimary
-              ? "画面または「復帰」をタップしてブラウザを再開します。"
-              : "プライマリ端末による復帰を待っています。",
+              ? "Tap the screen or “Resume” to restart the browser."
+              : "Waiting for the primary device to resume.",
           }),
           this.buildStatusRow(doc, state.health),
           actions,
@@ -158,8 +160,8 @@ export class ViewportOverlayView {
           [
             el(doc, "div", { className: "notice-card" }, [
               el(doc, "div", { className: "spinner", attrs: { "data-testid": "overlay-spinner" } }),
-              el(doc, "h2", { text: "起動中..." }),
-              el(doc, "p", { text: "仮想ブラウザとエンコーダを起動しています。" }),
+              el(doc, "h2", { text: "Starting..." }),
+              el(doc, "p", { text: "Starting the virtual browser and encoder." }),
               statusRow,
             ]),
           ],
@@ -180,8 +182,8 @@ export class ViewportOverlayView {
           [
             el(doc, "div", { className: "notice-card" }, [
               el(doc, "div", { className: "spinner" }),
-              el(doc, "h2", { text: "復帰 / 再起動中..." }),
-              el(doc, "p", { text: "仮想ブラウザと配信を再起動しています。" }),
+              el(doc, "h2", { text: "Resuming / restarting..." }),
+              el(doc, "p", { text: "Restarting the virtual browser and stream." }),
             ]),
           ],
         ),
@@ -201,16 +203,16 @@ export class ViewportOverlayView {
           [
             el(doc, "div", { className: "notice-card" }, [
               svgSpan(doc, ICONS.alertLarge),
-              el(doc, "h2", { text: "エラーが発生しました" }),
+              el(doc, "h2", { text: "An error occurred" }),
               el(doc, "p", {
-                text: state.errorBanner ?? "ブラウザまたはエンコーダで異常が発生しました。",
+                text: state.errorBanner ?? "The browser or encoder encountered a problem.",
               }),
               el(doc, "div", { className: "row-actions" }, [
                 ...(isPrimary
                   ? [
                       touchButton(
                         doc,
-                        "ブラウザを再起動",
+                        "Restart browser",
                         () => {
                           void this.store.restartBrowser();
                         },
@@ -223,7 +225,7 @@ export class ViewportOverlayView {
                   : []),
                 touchButton(
                   doc,
-                  "切断",
+                  "Disconnect",
                   () => {
                     this.store.disconnectExplicit();
                   },
@@ -249,11 +251,11 @@ export class ViewportOverlayView {
           [
             el(doc, "div", { className: "notice-card" }, [
               el(doc, "div", { className: "spinner" }),
-              el(doc, "h2", { text: "再接続中..." }),
-              el(doc, "p", { text: "サーバーとの接続を復旧しています。" }),
+              el(doc, "h2", { text: "Reconnecting..." }),
+              el(doc, "p", { text: "Restoring the connection to the server." }),
               touchButton(
                 doc,
-                "切断",
+                "Disconnect",
                 () => {
                   this.store.disconnectExplicit();
                 },
@@ -277,7 +279,7 @@ export class ViewportOverlayView {
           className: "btn btn--primary",
           attrs: { type: "button", "data-action": "unlock-audio" },
         },
-        [svgSpan(doc, ICONS.volume2), el(doc, "span", { text: "タップして音声再生を有効化" })],
+        [svgSpan(doc, ICONS.volume2), el(doc, "span", { text: "Tap to enable audio" })],
       );
       unlockBtn.addEventListener("click", () => {
         void this.store.unlockAudioOnGesture();
@@ -298,16 +300,16 @@ export class ViewportOverlayView {
   ): HTMLElement {
     const browserLabel =
       health === null
-        ? "確認中"
+        ? "Checking"
         : health.powerState === "ACTIVE"
-          ? "稼働中"
+          ? "Running"
           : health.powerState === "STARTING"
-            ? "準備中"
+            ? "Preparing"
             : health.powerState === "SLEEP_PAUSED"
-              ? "一時停止"
+              ? "Paused"
               : health.powerState === "RESTARTING"
-                ? "再起動中"
-                : "停止中";
+                ? "Restarting"
+                : "Stopped";
     const browserOn = health !== null && health.powerState === "ACTIVE";
     const encoderRunning = health?.encoder.running === true;
     return el(doc, "div", { className: "overlay-status-row" }, [
@@ -332,7 +334,7 @@ export class ViewportOverlayView {
         },
         [
           el(doc, "span", { className: "status-dot" }),
-          el(doc, "span", { text: `配信: ${encoderRunning ? "送信中" : "待機中"}` }),
+          el(doc, "span", { text: `Stream: ${encoderRunning ? "Sending" : "Standby"}` }),
         ],
       ),
     ]);

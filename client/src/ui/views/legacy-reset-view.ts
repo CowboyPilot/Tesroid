@@ -17,7 +17,7 @@ const KEYPAD_KEYS: readonly {
   { value: "7", label: "7", cls: "keypad-btn" },
   { value: "8", label: "8", cls: "keypad-btn" },
   { value: "9", label: "9", cls: "keypad-btn" },
-  { value: "クリア", label: "C", cls: "keypad-btn keypad-btn--clear" },
+  { value: "Clear", label: "C", cls: "keypad-btn keypad-btn--clear" },
   { value: "0", label: "0", cls: "keypad-btn" },
   { value: "⌫", label: "⌫", cls: "keypad-btn keypad-btn--backspace" },
 ];
@@ -92,7 +92,7 @@ export class LegacyResetView {
       el(doc, "div", { className: "screen-topbar" }, [
         el(doc, "span", { className: "screen-topbar__title" }, [
           svgSpan(doc, ICONS.alert),
-          el(doc, "span", { text: "旧バージョン (V0.X) の保存データを検出しました" }),
+          el(doc, "span", { text: "Old V0.X data found" }),
         ]),
       ]),
     );
@@ -100,7 +100,7 @@ export class LegacyResetView {
     card.appendChild(
       el(doc, "p", {
         className: "form-hint",
-        text: "Tesroid V2 では設定ファイルとブラウザプロファイルの構造が刷新されたため、V0.X の保存データはそのまま利用できません。保存データ（旧設定・ブラウザログイン情報・ログ等）を完全に削除してコンテナを再起動し、初回オンボードガイドから再設定してください。",
+        text: "Tesroid V2 stores settings and the browser profile differently, so old V0.X data can't be reused. Wipe it (old settings, browser logins, logs), restart the container, and set things up again from the guide.",
       }),
     );
 
@@ -119,20 +119,20 @@ export class LegacyResetView {
       card.appendChild(
         el(doc, "p", {
           className: "form-hint",
-          text: "セキュリティ保護のため、旧バージョン (V0.X) で設定していた PIN コードを入力して初期化を承認してください。",
+          text: "For security, enter the PIN you set in the old version (V0.X) to approve the reset.",
         }),
       );
       card.appendChild(
         el(doc, "div", {
           className: isWarning ? "attempts-badge attempts-badge--warn" : "attempts-badge",
-          text: `残り試行回数: ${state.remainingPinAttempts} 回`,
+          text: `Attempts remaining: ${state.remainingPinAttempts}`,
           attrs: { "data-testid": "legacy-reset-attempts" },
         }),
       );
       card.appendChild(
         el(doc, "div", {
           className: this.pinBuffer.length > 0 ? "pin-display" : "pin-display pin-display--empty",
-          text: this.pinBuffer.length > 0 ? "●".repeat(this.pinBuffer.length) : "旧 PIN を入力",
+          text: this.pinBuffer.length > 0 ? "●".repeat(this.pinBuffer.length) : "Enter old PIN",
           attrs: { "data-testid": "legacy-pin-display" },
         }),
       );
@@ -158,8 +158,8 @@ export class LegacyResetView {
       const toggleBtn = touchButton(
         doc,
         this.confirmedWithoutPin
-          ? "☑ 保存データを完全に削除して初期化することに同意します"
-          : "☐ 保存データを完全に削除して初期化することに同意します",
+          ? "☑ I agree to permanently delete all saved data and reset"
+          : "☐ I agree to permanently delete all saved data and reset",
         () => {
           this.confirmedWithoutPin = !this.confirmedWithoutPin;
           this.localError = null;
@@ -175,7 +175,7 @@ export class LegacyResetView {
 
     const submitBtn = touchButton(
       doc,
-      this.submitting ? "初期化を実行中..." : "データを初期化して再起動",
+      this.submitting ? "Resetting..." : "Reset data and restart",
       () => {
         void this.submit(pinRequired);
       },
@@ -200,10 +200,10 @@ export class LegacyResetView {
     });
 
     card.appendChild(el(doc, "div", { className: "spinner" }));
-    card.appendChild(el(doc, "h2", { text: "コンテナを再起動しています" }));
+    card.appendChild(el(doc, "h2", { text: "Restarting the container" }));
     card.appendChild(
       el(doc, "p", {
-        text: "保存データを完全に初期化しました。コンテナの復帰を待機しています。復帰後、自動的にオンボードガイドへ切り替わります。",
+        text: "All saved data was reset. Waiting for the container to come back; the onboarding guide will appear automatically.",
       }),
     );
 
@@ -219,7 +219,7 @@ export class LegacyResetView {
         el(doc, "div", { className: "row-actions" }, [
           touchButton(
             doc,
-            "再確認",
+            "Check again",
             () => {
               void this.store.retryRestartCheck();
             },
@@ -237,7 +237,7 @@ export class LegacyResetView {
 
   private handleKey(key: string): void {
     this.localError = null;
-    if (key === "クリア") {
+    if (key === "Clear") {
       this.pinBuffer = "";
     } else if (key === "⌫") {
       this.pinBuffer = this.pinBuffer.slice(0, -1);
@@ -252,12 +252,12 @@ export class LegacyResetView {
       return;
     }
     if (pinRequired && !isValidPin(this.pinBuffer)) {
-      this.localError = "旧 PIN は 4〜8 桁の半角数字で入力してください";
+      this.localError = "The old PIN must be 4-8 digits";
       this.render(this.store.getState());
       return;
     }
     if (!pinRequired && !this.confirmedWithoutPin) {
-      this.localError = "初期化への同意をタップしてください";
+      this.localError = "Tap to agree to the reset";
       this.render(this.store.getState());
       return;
     }

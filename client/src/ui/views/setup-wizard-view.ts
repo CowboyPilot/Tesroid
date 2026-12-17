@@ -17,16 +17,16 @@ import { ICONS, svgSpan } from "../icons.js";
 import { pickerControl, TouchPickerHost } from "../touch-picker.js";
 
 const SERVER_PRESET_LABELS: Readonly<Record<SetupServerPreset, string>> = {
-  high: "高画質 GPU (max 1920)",
-  balanced: "標準 GPU (max 1280・既定)",
-  low_power: "省電力 GPU (max 960)",
-  cpu_balanced: "標準 CPU (max 1280・既定)",
-  cpu_low_power: "省電力 CPU (max 960)",
+  high: "High quality GPU (max 1920)",
+  balanced: "Standard GPU (max 1280, default)",
+  low_power: "Power-saving GPU (max 960)",
+  cpu_balanced: "Standard CPU (max 1280, default)",
+  cpu_low_power: "Power-saving CPU (max 960)",
 };
 
 const CLIENT_PROFILE_LABELS: Readonly<Record<SetupClientProfileChoice, string>> = {
-  standard: "標準 (MCU3・既定)",
-  lightweight: "軽量 (MCU2・65% / 30fps上限)",
+  standard: "Standard (MCU3, default)",
+  lightweight: "Lightweight (MCU2, 65% / 30fps cap)",
 };
 
 function defaultServerPresetForBackend(backend: EncoderBackend): SetupServerPreset {
@@ -104,7 +104,7 @@ export class SetupWizardView {
         el(doc, "div", { className: "screen-topbar" }, [
           el(doc, "span", { className: "screen-topbar__title" }, [
             svgSpan(doc, ICONS.help),
-            el(doc, "span", { text: "初期セットアップ (1 / 2)" }),
+            el(doc, "span", { text: "Initial setup (1 / 2)" }),
           ]),
         ]),
       );
@@ -113,7 +113,7 @@ export class SetupWizardView {
         el(doc, "div", { className: "row-actions" }, [
           touchButton(
             doc,
-            "次へ（初期設定） ➔",
+            "Next (setup) ➔",
             () => {
               this.step = 2;
               this.localError = null;
@@ -143,11 +143,11 @@ export class SetupWizardView {
       el(doc, "div", { className: "screen-topbar" }, [
         el(doc, "span", { className: "screen-topbar__title" }, [
           svgSpan(doc, ICONS.lock),
-          el(doc, "span", { text: "初期セットアップ (2 / 2)" }),
+          el(doc, "span", { text: "Initial setup (2 / 2)" }),
         ]),
         touchButton(
           doc,
-          "ガイドへ戻る",
+          "Back to guide",
           () => {
             this.step = 1;
             this.render(this.store.getState());
@@ -169,14 +169,14 @@ export class SetupWizardView {
     }
 
     const pinField = el(doc, "div", { className: "form-field" }, [
-      el(doc, "label", { text: "認証 PIN コード（必須・半角数字 4〜8 桁）" }),
+      el(doc, "label", { text: "Authentication PIN (required, 4-8 digits)" }),
     ]);
     const pinInput = el(doc, "input", {
       className: "form-input",
       attrs: {
         type: "password",
         inputmode: "numeric",
-        placeholder: "4〜8 桁の半角数字",
+        placeholder: "4-8 digits",
         "data-testid": "setup-pin-input",
       },
     });
@@ -188,12 +188,12 @@ export class SetupWizardView {
     card.appendChild(pinField);
 
     const tzField = el(doc, "div", { className: "form-field" }, [
-      el(doc, "label", { text: "タイムゾーン" }),
+      el(doc, "label", { text: "Time zone" }),
     ]);
     const tzControl = pickerControl(doc, "setup-timezone-select", this.timezoneDraft, () => {
       void this.pickerHost
         .open(doc, {
-          title: "タイムゾーン",
+          title: "Time zone",
           testid: "setup-timezone-select",
           options: SETUP_TIMEZONE_OPTIONS.map((tz) => ({ label: tz, value: tz })),
           selectedValue: this.timezoneDraft,
@@ -209,9 +209,10 @@ export class SetupWizardView {
     tzField.appendChild(tzControl);
     card.appendChild(tzField);
 
-    const backendHint = state.health !== null ? `（検出エンコーダ: ${backend.toUpperCase()}）` : "";
+    const backendHint =
+      state.health !== null ? ` (detected encoder: ${backend.toUpperCase()}）` : "";
     const serverPresetField = el(doc, "div", { className: "form-field" }, [
-      el(doc, "label", { text: `サーバー負荷プリセット${backendHint}` }),
+      el(doc, "label", { text: `Server load preset${backendHint}` }),
     ]);
     const serverPresetRow = el(doc, "div", { className: "setup-quality-grid" });
     for (const preset of availableServerPresets) {
@@ -233,10 +234,10 @@ export class SetupWizardView {
     card.appendChild(serverPresetField);
 
     const clientProfileField = el(doc, "div", { className: "form-field" }, [
-      el(doc, "label", { text: "クライアント負荷プロファイル" }),
+      el(doc, "label", { text: "Client load profile" }),
       el(doc, "p", {
         className: "form-hint",
-        text: "この選択は設定画面内の各項目の初期値を設定するショートカットであり、セットアップ後も設定画面からいつでも個別に変更可能です。",
+        text: "This choice is a shortcut that sets the initial values in Settings. You can change each one individually later.",
       }),
     ]);
     const clientProfileRow = el(doc, "div", { className: "setup-quality-grid" });
@@ -263,7 +264,7 @@ export class SetupWizardView {
       el(doc, "div", { className: "row-actions" }, [
         touchButton(
           doc,
-          this.submitting ? "保存中..." : "セットアップを完了",
+          this.submitting ? "Saving..." : "Finish setup",
           () => {
             void this.handleSubmit();
           },
@@ -281,7 +282,7 @@ export class SetupWizardView {
 
   private async handleSubmit(): Promise<void> {
     if (!isValidPin(this.pinDraft)) {
-      this.localError = "PIN は 4〜8 桁の半角数字で入力してください";
+      this.localError = "PIN must be 4-8 digits";
       this.render(this.store.getState());
       return;
     }

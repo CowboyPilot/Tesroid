@@ -179,7 +179,7 @@ export class SettingsModalView {
       "button",
       {
         className: "btn modal-close-btn",
-        attrs: { type: "button", "aria-label": "閉じる", "data-action": "close-settings" },
+        attrs: { type: "button", "aria-label": "Close", "data-action": "close-settings" },
       },
       [svgSpan(doc, ICONS.close)],
     );
@@ -190,9 +190,9 @@ export class SettingsModalView {
       readonly label: string;
       readonly icon: string;
     }[] = [
-      { id: "browser", label: "ブラウザ", icon: ICONS.globe },
-      { id: "general", label: "一般・配信", icon: ICONS.settings },
-      { id: "metrics", label: "品質統計", icon: ICONS.activity },
+      { id: "browser", label: "Browser", icon: ICONS.globe },
+      { id: "general", label: "General & Streaming", icon: ICONS.settings },
+      { id: "metrics", label: "Quality stats", icon: ICONS.activity },
     ];
     const tabBar = el(doc, "div", {
       className: "settings-header__tabs",
@@ -218,7 +218,7 @@ export class SettingsModalView {
       el(doc, "header", { className: "settings-header" }, [
         el(doc, "span", { className: "settings-header__brand" }, [
           svgSpan(doc, ICONS.settings),
-          el(doc, "span", { text: "設定" }),
+          el(doc, "span", { text: "Settings" }),
         ]),
         tabBar,
         closeBtn,
@@ -253,7 +253,7 @@ export class SettingsModalView {
       body.appendChild(
         el(doc, "div", {
           className: "warn-banner",
-          text: "セカンダリ表示中は閲覧のみ可能です（設定変更・リセットはメイン端末のみ）",
+          text: "Secondary displays are view-only (settings changes and resets are primary-only)",
           attrs: { "data-testid": "settings-secondary-readonly-notice" },
         }),
       );
@@ -309,13 +309,13 @@ export class SettingsModalView {
 
   private async handleSaveGeneralPatch(
     patch: SettingsUpdateInput,
-    successMessage = "設定を保存しました",
+    successMessage = "Settings saved",
   ): Promise<boolean> {
     this.generalTabState.error = null;
     this.generalTabState.statusMessage = null;
     const ok = await this.store.saveSettings(patch);
     if (!ok) {
-      this.generalTabState.error = this.store.getState().errorBanner ?? "設定の保存に失敗しました";
+      this.generalTabState.error = this.store.getState().errorBanner ?? "Failed to save settings";
       this.toast(this.generalTabState.error, "error");
       this.forceRerender = true;
       this.render(this.store.getState());
@@ -327,7 +327,7 @@ export class SettingsModalView {
 
   private async handleChangePin(draft: GeneralDraft): Promise<void> {
     if (!isValidPin(draft.pin)) {
-      this.generalTabState.error = "PIN は 4〜8 桁の半角数字で入力してください";
+      this.generalTabState.error = "PIN must be 4-8 digits";
       this.toast(this.generalTabState.error, "error");
       this.forceRerender = true;
       this.render(this.store.getState());
@@ -335,7 +335,7 @@ export class SettingsModalView {
     }
     const ok = await this.handleSaveGeneralPatch(
       { pin: draft.pin },
-      "PIN を変更しました。新しい PIN で再ログインしてください",
+      "PIN changed. Sign in again with the new PIN",
     );
     if (ok) {
       draft.pin = "";

@@ -150,7 +150,7 @@ export class SystemResetSlice {
       this.ctx.dispatch({
         type: "SET_ERROR_BANNER",
         message:
-          "コンテナの自動再起動を検知できませんでした。手動でコンテナを再起動してから「再確認」をタップしてください。",
+          "Could not detect the automatic container restart. Restart the container manually, then tap “Check again”.",
       });
       return;
     }

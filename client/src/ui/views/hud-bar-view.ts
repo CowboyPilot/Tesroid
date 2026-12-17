@@ -243,12 +243,12 @@ export class HudBarView {
     this.favoriteError = null;
     const saved = await this.store.saveSettings({ favorites: result.value });
     if (!saved) {
-      this.favoriteError = this.store.getState().errorBanner ?? "保存に失敗しました";
+      this.favoriteError = this.store.getState().errorBanner ?? "Failed to save";
       this.toast(this.favoriteError, "error");
       this.render(this.store.getState());
       return;
     }
-    this.toast("お気に入りに追加しました", "success");
+    this.toast("Added to favorites", "success");
   }
 
   private toast(message: string, kind: Parameters<typeof showToast>[2]): void {

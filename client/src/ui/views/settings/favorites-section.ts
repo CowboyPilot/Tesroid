@@ -43,7 +43,7 @@ export async function persistFavorites(
   tab.error = null;
   const ok = await ctx.store.saveSettings({ favorites: nextFavorites });
   if (!ok) {
-    tab.error = ctx.store.getState().errorBanner ?? "お気に入りの保存に失敗しました";
+    tab.error = ctx.store.getState().errorBanner ?? "Failed to save favorites";
     ctx.rerender();
     return false;
   }
@@ -154,7 +154,7 @@ export function renderFavoriteRow(
   const meta = el(doc, "div", { className: "favorite-meta" });
   const titleSpan = el(doc, "strong");
   const safeTitle = escapeHtml(fav.title);
-  const homeBadge = fav.isHome ? ' <span class="home-badge">ホーム</span>' : "";
+  const homeBadge = fav.isHome ? ' <span class="home-badge">Home</span>' : "";
   const uaBadge =
     fav.userAgentPresetId !== undefined && fav.userAgentPresetId !== null
       ? ` <span class="ua-badge" data-testid="fav-ua-badge-${escapeHtml(fav.id)}">UA: ${escapeHtml(getUserAgentPresetLabel(uaSettings, fav.userAgentPresetId, true))}</span>`
@@ -168,7 +168,7 @@ export function renderFavoriteRow(
   const actions = el(doc, "div", { className: "fav-icon-actions" }, [
     favIconButton(
       doc,
-      "開く",
+      "Open",
       ICONS.arrowRight,
       () => {
         ctx.store.navigateToUrl(fav.url);
@@ -180,7 +180,7 @@ export function renderFavoriteRow(
     ),
     favIconButton(
       doc,
-      "ホームに設定",
+      "Set as home",
       ICONS.home,
       () => {
         void persistFavorites(ctx, tab, setHomeFavorite(favorites, fav.id));
@@ -193,7 +193,7 @@ export function renderFavoriteRow(
     ),
     favIconButton(
       doc,
-      "上へ移動",
+      "Move up",
       ICONS.arrowUp,
       () => {
         void moveFavorite(ctx, tab, favorites, index, -1);
@@ -205,7 +205,7 @@ export function renderFavoriteRow(
     ),
     favIconButton(
       doc,
-      "下へ移動",
+      "Move down",
       ICONS.arrowDown,
       () => {
         void moveFavorite(ctx, tab, favorites, index, 1);
@@ -217,7 +217,7 @@ export function renderFavoriteRow(
     ),
     favIconButton(
       doc,
-      "編集",
+      "Edit",
       ICONS.edit,
       () => {
         tab.editingFavId = fav.id;
@@ -234,7 +234,7 @@ export function renderFavoriteRow(
     ),
     favIconButton(
       doc,
-      "削除",
+      "Delete",
       ICONS.trash,
       () => {
         void persistFavorites(ctx, tab, removeFavorite(favorites, fav.id));
@@ -291,7 +291,7 @@ export function renderFavoriteEditRow(
       .openOptionPicker(
         doc,
         "fav-edit-ua",
-        "このサイトの User-Agent",
+        "User-Agent for this site",
         buildUserAgentPickerOptions(uaSettings, true),
         tab.editingFavUaPresetId ?? GLOBAL_FOLLOW_PICKER_VALUE,
       )
@@ -314,7 +314,7 @@ export function renderFavoriteEditRow(
     el(doc, "div", { className: "row-actions" }, [
       touchButton(
         doc,
-        "保存",
+        "Save",
         () => {
           void handleSaveEditedFavorite(ctx, tab, favorites, fav.id);
         },
@@ -326,7 +326,7 @@ export function renderFavoriteEditRow(
       ),
       touchButton(
         doc,
-        "キャンセル",
+        "Cancel",
         () => {
           tab.editingFavId = null;
           tab.editingFavUaPresetId = null;

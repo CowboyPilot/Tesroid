@@ -138,7 +138,9 @@ describe("仕様 07 AC-08 PIN 画面演出と設定コンソール入口", () =>
     const disabledEntry = popover?.querySelector('[data-action="open-settings-from-pin"]');
     expect(disabledEntry?.className).toContain("btn--disabled-look");
     disabledEntry?.click();
-    expect(h.doc.body.querySelector('[data-testid="app-toast"]')?.textContent).toContain("4 桁");
+    expect(h.doc.body.querySelector('[data-testid="app-toast"]')?.textContent).toContain(
+      "4 PIN digits",
+    );
 
     for (const key of ["1", "2", "3", "4"]) {
       h.statusRoot.querySelector(`[data-pin-key="${key}"]`)?.click();
@@ -249,7 +251,7 @@ describe("Spec 01 AC-05 初期セットアップでのサーバー・クライ�
     expect(h.rest.setupInputs).toEqual([
       {
         pin: "1234",
-        timezone: "Asia/Tokyo",
+        timezone: "America/New_York",
         serverPreset: "low_power",
         clientProfile: "lightweight",
       },
@@ -309,7 +311,7 @@ describe("Spec 01 AC-05 初期セットアップでのサーバー・クライ�
     expect(h.rest.setupInputs).toEqual([
       {
         pin: "5678",
-        timezone: "Asia/Tokyo",
+        timezone: "America/New_York",
         serverPreset: "cpu_low_power",
         clientProfile: "standard",
       },

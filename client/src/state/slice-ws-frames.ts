@@ -198,7 +198,7 @@ export class WsFramesSlice {
     if (!isAllowedHttpUrl(trimmed)) {
       this.ctx.dispatch({
         type: "SET_ERROR_BANNER",
-        message: "有効な http(s):// URL を入力してください",
+        message: "Enter a valid http(s):// URL",
       });
       return;
     }

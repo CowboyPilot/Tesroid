@@ -17,10 +17,10 @@ function signalBarsActiveCount(level: SignalQualityLevel): number {
 
 function formatSignalText(state: AppState): string {
   if (state.wsStatus === "DISCONNECTED" || state.wsStatus === "TERMINAL_CLOSED") {
-    return "切断";
+    return "Disconnect";
   }
   if (state.wsStatus === "CONNECTING" || state.hud.rttMs === null) {
-    return "接続中";
+    return "Connecting";
   }
   return `${Math.round(state.hud.rttMs)}ms`;
 }
@@ -99,7 +99,7 @@ export function createSignalBadge(
     }
 
     const fpsText = nextState.hud.isStaticScreen
-      ? "静止中"
+      ? "Idle"
       : `${Math.round(nextState.hud.renderedFps)} FPS`;
     const fpsHealthy = nextState.hud.renderedFps >= nextTargetFps * 0.8;
     const nextFpsClass = nextState.hud.isStaticScreen

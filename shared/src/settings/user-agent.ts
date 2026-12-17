@@ -70,7 +70,7 @@ export const BUILTIN_CHROME_FULL = "131.0.0.0";
 export const BUILTIN_USER_AGENT_PRESETS: readonly UserAgentPreset[] = [
   {
     id: "default",
-    name: "標準 (Linux / Chrome)",
+    name: "Standard (Linux / Chrome)",
     userAgent: "",
     builtin: true,
   },
@@ -82,7 +82,7 @@ export const BUILTIN_USER_AGENT_PRESETS: readonly UserAgentPreset[] = [
   },
   {
     id: "android",
-    name: "Android (モバイル Chrome)",
+    name: "Android (mobile Chrome)",
     userAgent: `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${BUILTIN_CHROME_FULL} Mobile Safari/537.36`,
     builtin: true,
   },

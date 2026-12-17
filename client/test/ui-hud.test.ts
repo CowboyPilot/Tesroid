@@ -43,7 +43,7 @@ describe("client/ui & client/state (Spec 01, 02, 07)", () => {
     h.store.openModal({ kind: "settings", activeTab: "general" });
     const settingsHtml = h.settingsModalRoot.innerHTML;
     expect(settingsHtml).not.toContain("言語");
-    expect(settingsHtml).not.toContain("タイムゾーン");
+    expect(settingsHtml).not.toContain("Time zone");
     expect(settingsHtml).not.toContain("音声テスト");
     expect(settingsHtml).not.toContain("ログダウンロード");
     expect(settingsHtml).not.toContain("再エンコード");
@@ -145,7 +145,7 @@ describe("client/ui & client/state (Spec 01, 02, 07)", () => {
     expect(h.store.getState().hud.rttMs).toBe(25);
     h.clock.advanceBy(6_000);
     expect(h.store.getState().hud.rttMs).toBeNull();
-    expect(h.hudRoot.querySelector('[data-testid="hud-rtt-text"]')?.textContent).toBe("接続中");
+    expect(h.hudRoot.querySelector('[data-testid="hud-rtt-text"]')?.textContent).toBe("Connecting");
 
     h.dispose();
   });
@@ -177,10 +177,10 @@ describe("仕様 07 AC-07B オーバーレイ稼働状態バッジとポーリ�
     expect(h.overlayRoot.querySelector('[data-testid="overlay-spinner"]')).not.toBeNull();
     expect(
       h.overlayRoot.querySelector('[data-testid="overlay-badge-browser"]')?.textContent,
-    ).toContain("稼働中");
+    ).toContain("Running");
     expect(
       h.overlayRoot.querySelector('[data-testid="overlay-badge-encoder"]')?.textContent,
-    ).toContain("送信中");
+    ).toContain("Sending");
 
     // 2 秒周期のヘルスポーリングで実データが変わればバッジも追従する。
     expect(h.rest.healthResult.ok).toBe(true);
@@ -199,10 +199,10 @@ describe("仕様 07 AC-07B オーバーレイ稼働状態バッジとポーリ�
     await Promise.resolve();
     expect(
       h.overlayRoot.querySelector('[data-testid="overlay-badge-browser"]')?.textContent,
-    ).toContain("停止中");
+    ).toContain("Stopped");
     expect(
       h.overlayRoot.querySelector('[data-testid="overlay-badge-encoder"]')?.textContent,
-    ).toContain("待機中");
+    ).toContain("Standby");
 
     h.dispose();
   });
@@ -223,7 +223,7 @@ describe("仕様 07 AC-07B オーバーレイ稼働状態バッジとポーリ�
     ).toContain("Browser:");
     expect(
       h.overlayRoot.querySelector('[data-testid="overlay-badge-encoder"]')?.textContent,
-    ).toContain("配信:");
+    ).toContain("Stream:");
 
     h.dispose();
   });

@@ -12,16 +12,16 @@ import type { GeneralDraft } from "./draft.js";
 import { renderPerformanceSection } from "./performance-section.js";
 
 function displayScaleLabel(scale: number): string {
-  return scale === 100 ? "100% (既定)" : `${scale}%`;
+  return scale === 100 ? "100% (default)" : `${scale}%`;
 }
 
 const TARGET_BUFFER_GUIDANCE: Readonly<Record<number, string>> = {
-  0: "オフ 0.1秒（超低遅延優先）",
-  2000: "軽量 2秒（Intel/MCU2 向け・約 280KB）",
-  5000: "標準 5秒（市街地向け・約 700KB）",
-  10000: "推奨 10秒（既定・トンネル/郊外・Ryzen 推奨）",
-  20000: "拡張 20秒（山間部/長大トンネル・約 13MB）",
-  30000: "最大 30秒（弱電波・極限耐障害・約 19MB）",
+  0: "Off 0.1s (ultra-low latency)",
+  2000: "Light 2s (for Intel/MCU2, ~280KB)",
+  5000: "Standard 5s (city driving, ~700KB)",
+  10000: "Recommended 10s (default; tunnels/suburbs; Ryzen)",
+  20000: "Extended 20s (mountains/long tunnels, ~13MB)",
+  30000: "Max 30s (weak signal, maximum resilience, ~19MB)",
 };
 
 function targetBufferLabel(ms: number): string {
@@ -30,7 +30,7 @@ function targetBufferLabel(ms: number): string {
 
 function audioBitrateLabel(bps: number): string {
   const kbps = Math.round(bps / 1_000);
-  return bps === 128_000 ? `${kbps} kbps (既定)` : `${kbps} kbps`;
+  return bps === 128_000 ? `${kbps} kbps (default)` : `${kbps} kbps`;
 }
 
 export interface GeneralTabState {
@@ -63,7 +63,7 @@ export function renderGeneralTab(
   });
 
   if (draft === null) {
-    root.appendChild(el(doc, "p", { text: "設定を読み込み中..." }));
+    root.appendChild(el(doc, "p", { text: "Loading settings..." }));
     return root;
   }
 
@@ -97,7 +97,7 @@ export function renderGeneralTab(
         .openOptionPicker(
           doc,
           "settings-display-scale",
-          "ブラウザ表示拡大率",
+          "Browser zoom",
           DISPLAY_SCALE_UI_OPTIONS.map((scale) => ({
             label: displayScaleLabel(scale),
             value: scale,
@@ -124,7 +124,7 @@ export function renderGeneralTab(
         .openOptionPicker(
           doc,
           "settings-audio-bitrate",
-          "音声ビットレート",
+          "Audio bitrate",
           AUDIO_BITRATE_OPTIONS.map((bps) => ({
             label: audioBitrateLabel(bps),
             value: bps,
@@ -151,7 +151,7 @@ export function renderGeneralTab(
         .openOptionPicker(
           doc,
           "settings-target-buffer",
-          "先行バッファ深度",
+          "Buffer depth",
           TARGET_BUFFER_MS_OPTIONS.map((ms) => ({
             label: targetBufferLabel(ms),
             value: ms,
@@ -174,22 +174,22 @@ export function renderGeneralTab(
       el(doc, "div", { className: "settings-section__head" }, [
         el(doc, "div", { className: "settings-section__title" }, [
           svgSpan(doc, ICONS.monitor),
-          el(doc, "span", { text: "表示・バッファ・音声" }),
+          el(doc, "span", { text: "Display, buffer & audio" }),
         ]),
-        el(doc, "span", { className: "settings-auto-badge", text: "変更は即時反映" }),
+        el(doc, "span", { className: "settings-auto-badge", text: "Changes apply immediately" }),
       ]),
       el(doc, "div", { className: "settings-grid-2" }, [
         el(doc, "div", { className: "form-field form-field--compact" }, [
-          el(doc, "label", { text: "ブラウザ表示拡大率" }),
+          el(doc, "label", { text: "Browser zoom" }),
           scaleControl,
         ]),
         el(doc, "div", { className: "form-field form-field--compact" }, [
-          el(doc, "label", { text: "音声ビットレート" }),
+          el(doc, "label", { text: "Audio bitrate" }),
           audioControl,
         ]),
       ]),
       el(doc, "div", { className: "form-field form-field--compact" }, [
-        el(doc, "label", { text: "先行バッファ深度" }),
+        el(doc, "label", { text: "Buffer depth" }),
         bufferControl,
       ]),
     ]),
@@ -204,7 +204,7 @@ export function renderGeneralTab(
     attrs: {
       type: "password",
       inputmode: "numeric",
-      placeholder: "新しい PIN (4〜8 桁半角数字)",
+      placeholder: "New PIN (4-8 digits)",
       "data-testid": "settings-pin-input",
     },
   });
@@ -218,13 +218,13 @@ export function renderGeneralTab(
     el(doc, "div", { className: "settings-section settings-section--compact" }, [
       el(doc, "div", { className: "settings-section__title" }, [
         svgSpan(doc, ICONS.lock),
-        el(doc, "span", { text: "セキュリティ (PIN 変更)" }),
+        el(doc, "span", { text: "Security (change PIN)" }),
       ]),
       el(doc, "div", { className: "settings-inline-row" }, [
         pinInput,
         touchButton(
           doc,
-          "PIN を変更",
+          "Change PIN",
           () => {
             void onChangePin(draft);
           },
@@ -243,14 +243,14 @@ export function renderGeneralTab(
     el(doc, "div", { className: "settings-section settings-section--compact" }, [
       el(doc, "div", { className: "settings-section__title" }, [
         svgSpan(doc, ICONS.alert),
-        el(doc, "span", { text: "データ初期化（完全リセット）" }),
+        el(doc, "span", { text: "Data reset (full reset)" }),
       ]),
       el(doc, "p", {
         className: "form-hint",
-        text: "保存済みの設定・PIN・ブラウザのログイン情報をすべて削除してコンテナを再起動し、初回オンボードガイドからやり直します。",
+        text: "Deletes all saved settings, the PIN and browser logins, restarts the container, and starts over from the onboarding guide.",
       }),
       el(doc, "div", { className: "row-actions" }, [
-        touchButton(doc, "保存データを完全リセット", onOpenFactoryReset, {
+        touchButton(doc, "Fully reset saved data", onOpenFactoryReset, {
           className: "btn btn--danger btn--sm",
           disabled: ctx.isReadOnly,
           attrs: { "data-action": "settings-factory-reset" },

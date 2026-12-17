@@ -14,19 +14,19 @@ export function renderVaapiDetails(
     attrs: { "data-testid": "settings-vaapi-details" },
   });
   details.appendChild(
-    el(doc, "label", { className: "form-label", text: "VAAPI 詳細（custom プリセット時）" }),
+    el(doc, "label", { className: "form-label", text: "VAAPI details (custom preset)" }),
   );
 
   const compressionControl = pickerControl(
     doc,
     "settings-vaapi-compression",
-    `圧縮: ${draft.vaapiCompressionLevel}`,
+    `Compression: ${draft.vaapiCompressionLevel}`,
     () => {
       void ctx
         .openOptionPicker(
           doc,
           "settings-vaapi-compression",
-          "VAAPI 圧縮優先度 (1=高速〜7=高圧縮)",
+          "VAAPI compression level (1=fast to 7=high compression)",
           [1, 2, 3, 4, 5, 6, 7].map((level) => ({ label: String(level), value: level })),
           draft.vaapiCompressionLevel,
         )
@@ -43,7 +43,7 @@ export function renderVaapiDetails(
 
   const colorToggle = touchButton(
     doc,
-    `GPU色変換: ${draft.vaapiGpuColorConvert ? "ON" : "OFF"}`,
+    `GPU color convert: ${draft.vaapiGpuColorConvert ? "ON" : "OFF"}`,
     () => {
       const next = !draft.vaapiGpuColorConvert;
       draft.vaapiGpuColorConvert = next;
@@ -58,7 +58,7 @@ export function renderVaapiDetails(
 
   const lowPowerToggle = touchButton(
     doc,
-    `VDEnc低電力: ${draft.vaapiLowPower ? "ON" : "OFF"}`,
+    `VDEnc low power: ${draft.vaapiLowPower ? "ON" : "OFF"}`,
     () => {
       const next = !draft.vaapiLowPower;
       draft.vaapiLowPower = next;

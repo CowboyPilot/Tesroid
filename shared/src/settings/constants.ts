@@ -12,15 +12,16 @@ export const PIN_MIN_LENGTH = 4;
 export const PIN_MAX_LENGTH = 8;
 
 export const TIMEZONE_MAX_LENGTH = 64;
-export const DEFAULT_TIMEZONE = "Asia/Tokyo";
+export const DEFAULT_TIMEZONE = "America/New_York";
 export const SETUP_TIMEZONE_OPTIONS = [
-  "Asia/Tokyo",
-  "UTC",
   "America/New_York",
+  "America/Chicago",
+  "America/Denver",
   "America/Los_Angeles",
+  "UTC",
 ] as const;
 
-export const DEFAULT_LOCALE = "ja-JP";
+export const DEFAULT_LOCALE = "en-US";
 export const DEFAULT_HOME_URL = "https://www.youtube.com";
 
 export const STREAM_BOUNDS = {
@@ -118,26 +119,24 @@ export const MAX_FAVORITES = 100;
 export const DEFAULT_FAVORITES: readonly FavoriteItem[] = [
   { id: "youtube", title: "YouTube", url: "https://www.youtube.com", isHome: true },
   {
-    id: "tver",
-    title: "TVer",
-    url: "https://tver.jp",
+    id: "plex",
+    title: "Plex",
+    url: "https://app.plex.tv",
     isHome: false,
     userAgentPresetId: "windows",
   },
   {
     id: "prime-video",
     title: "Prime Video",
-    url: "https://www.amazon.co.jp/gp/video/storefront",
+    url: "https://www.amazon.com/gp/video/storefront",
     isHome: false,
   },
   { id: "netflix", title: "Netflix", url: "https://www.netflix.com", isHome: false },
-  { id: "abema", title: "ABEMA", url: "https://abema.tv", isHome: false },
+  { id: "hulu", title: "Hulu", url: "https://www.hulu.com", isHome: false },
   { id: "disney-plus", title: "Disney+", url: "https://www.disneyplus.com", isHome: false },
-  { id: "u-next", title: "U-NEXT", url: "https://video.unext.jp", isHome: false },
-  { id: "dazn", title: "DAZN", url: "https://www.dazn.com", isHome: false },
-  { id: "niconico", title: "ニコニコ動画", url: "https://www.nicovideo.jp", isHome: false },
+  { id: "max", title: "Max", url: "https://www.max.com", isHome: false },
   { id: "twitch", title: "Twitch", url: "https://www.twitch.tv", isHome: false },
-  { id: "google", title: "Google 検索", url: "https://www.google.com", isHome: false },
+  { id: "google", title: "Google Search", url: "https://www.google.com", isHome: false },
 ];
 
 export const DEFAULT_STREAM_SETTINGS: Readonly<StreamSettings> = {

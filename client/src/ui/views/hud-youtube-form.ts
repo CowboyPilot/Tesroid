@@ -19,7 +19,7 @@ export function buildYouTubeSearchDrawer(
     className: "virtual-keyboard-input youtube-drawer-input",
     attrs: {
       type: "search",
-      placeholder: "YouTube 検索キーワード または URL を入力...",
+      placeholder: "Enter a YouTube search term or URL...",
       "data-testid": "hud-youtube-input",
     },
   });
@@ -40,7 +40,7 @@ export function buildYouTubeSearchDrawer(
         "data-action": "youtube-search-submit",
       },
     },
-    [svgSpan(doc, ICONS.search), el(doc, "span", { text: "検索" })],
+    [svgSpan(doc, ICONS.search), el(doc, "span", { text: "Search" })],
   );
   if (disabled) {
     submitBtn.disabled = true;
@@ -48,18 +48,18 @@ export function buildYouTubeSearchDrawer(
   submitBtn.addEventListener("click", () => {
     const targetUrl = buildYouTubeSearchUrl(k.youtubeQueryDraft());
     if (targetUrl === null) {
-      showToast(doc, "検索キーワードまたは URL を入力してください", "info");
+      showToast(doc, "Enter a search term or URL", "info");
       return;
     }
     k.store.navigateToUrl(targetUrl);
     k.setYoutubeQueryDraft("");
     k.store.closeDrawer();
-    showToast(doc, "YouTube 検索を実行しました", "success");
+    showToast(doc, "YouTube search submitted", "success");
   });
 
   const clearBtn = touchButton(
     doc,
-    "クリア",
+    "Clear",
     () => {
       k.setYoutubeQueryDraft("");
       input.value = "";
@@ -74,7 +74,7 @@ export function buildYouTubeSearchDrawer(
 
   const closeBtn = touchButton(
     doc,
-    "閉じる",
+    "Close",
     () => {
       k.store.closeDrawer();
     },

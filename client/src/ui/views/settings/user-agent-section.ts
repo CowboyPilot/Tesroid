@@ -15,7 +15,7 @@ import type { BrowserTabState } from "./browser-tab.js";
 import type { SettingsTabContext } from "./context.js";
 
 export const GLOBAL_FOLLOW_PICKER_VALUE = "";
-export const GLOBAL_FOLLOW_LABEL = "グローバル設定を使用";
+export const GLOBAL_FOLLOW_LABEL = "Use global setting";
 
 export function buildUserAgentPickerOptions(
   userAgent: UserAgentSettings,
@@ -36,7 +36,7 @@ export function getUserAgentPresetLabel(
   presetId: string | null | undefined,
   includeGlobalFallback: boolean,
 ): string {
-  const defaultName = BUILTIN_USER_AGENT_PRESETS[0]?.name ?? "標準 (Linux / Chrome)";
+  const defaultName = BUILTIN_USER_AGENT_PRESETS[0]?.name ?? "Standard (Linux / Chrome)";
   if (presetId === null || presetId === undefined || presetId === "") {
     return includeGlobalFallback ? GLOBAL_FOLLOW_LABEL : defaultName;
   }
@@ -71,7 +71,7 @@ async function handleAddCustomPreset(
   tab.error = null;
   const ok = await ctx.savePatch(
     { userAgent: { customPresets: validation.value.customPresets } },
-    "UA プリセットを追加しました",
+    "UA preset added",
   );
   if (ok) {
     tab.newPresetNameDraft = "";
@@ -104,7 +104,7 @@ async function handleSaveEditedPreset(
   tab.error = null;
   const ok = await ctx.savePatch(
     { userAgent: { customPresets: validation.value.customPresets } },
-    "UA プリセットを更新しました",
+    "UA preset updated",
   );
   if (ok) {
     tab.editingPresetId = null;
@@ -120,10 +120,7 @@ async function handleDeleteCustomPreset(
 ): Promise<void> {
   const remaining = uaSettings.customPresets.filter((item) => item.id !== targetId);
   tab.error = null;
-  const ok = await ctx.savePatch(
-    { userAgent: { customPresets: remaining } },
-    "UA プリセットを削除しました",
-  );
+  const ok = await ctx.savePatch({ userAgent: { customPresets: remaining } }, "UA preset deleted");
   if (ok && tab.editingPresetId === targetId) {
     tab.editingPresetId = null;
   }
@@ -146,7 +143,7 @@ function renderCustomPresetEditCard(
     className: "form-input form-input--compact",
     attrs: {
       type: "text",
-      placeholder: "表示名",
+      placeholder: "Display name",
       "data-testid": "ua-preset-edit-name",
     },
   });
@@ -159,7 +156,7 @@ function renderCustomPresetEditCard(
     className: "form-input form-input--compact",
     attrs: {
       type: "text",
-      placeholder: "User-Agent 文字列",
+      placeholder: "User-Agent string",
       "data-testid": "ua-preset-edit-value",
     },
   });
@@ -174,7 +171,7 @@ function renderCustomPresetEditCard(
     el(doc, "div", { className: "row-actions" }, [
       touchButton(
         doc,
-        "保存",
+        "Save",
         () => {
           void handleSaveEditedPreset(ctx, tab, uaSettings, preset.id);
         },
@@ -186,7 +183,7 @@ function renderCustomPresetEditCard(
       ),
       touchButton(
         doc,
-        "キャンセル",
+        "Cancel",
         () => {
           tab.editingPresetId = null;
           tab.error = null;
@@ -225,7 +222,7 @@ export function renderUserAgentSection(
       .openOptionPicker(
         doc,
         "settings-global-ua",
-        "グローバル User-Agent",
+        "Global User-Agent",
         buildUserAgentPickerOptions(uaSettings, false),
         uaSettings.globalPresetId,
       )
@@ -233,10 +230,7 @@ export function renderUserAgentSection(
         if (selected === null || selected === uaSettings.globalPresetId) {
           return;
         }
-        void ctx.savePatch(
-          { userAgent: { globalPresetId: selected } },
-          "User-Agent を変更しました",
-        );
+        void ctx.savePatch({ userAgent: { globalPresetId: selected } }, "User-Agent changed");
       });
   });
 
@@ -244,11 +238,11 @@ export function renderUserAgentSection(
     el(doc, "div", { className: "settings-section__head" }, [
       el(doc, "div", { className: "settings-section__title" }, [
         svgSpan(doc, ICONS.globe),
-        el(doc, "span", { text: "User-Agent 設定" }),
+        el(doc, "span", { text: "User-Agent settings" }),
       ]),
       touchButton(
         doc,
-        tab.uaManagerExpanded ? `プリセット管理を閉じる` : `プリセット管理 (${totalCount})`,
+        tab.uaManagerExpanded ? `Close preset manager` : `Manage presets (${totalCount})`,
         () => {
           tab.uaManagerExpanded = !tab.uaManagerExpanded;
           ctx.rerender();
@@ -260,7 +254,7 @@ export function renderUserAgentSection(
       ),
     ]),
     el(doc, "div", { className: "form-field form-field--compact" }, [
-      el(doc, "label", { text: "グローバル User-Agent" }),
+      el(doc, "label", { text: "Global User-Agent" }),
       globalPickerBtn,
     ]),
   ];
@@ -284,11 +278,11 @@ export function renderUserAgentSection(
             el(doc, "div", { className: "ua-preset-meta" }, [
               el(doc, "strong", {}, [
                 el(doc, "span", { text: builtin.name }),
-                el(doc, "span", { className: "ua-builtin-badge", text: "内蔵" }),
+                el(doc, "span", { className: "ua-builtin-badge", text: "Built-in" }),
               ]),
               el(doc, "span", {
                 className: "ua-preset-value",
-                text: builtin.userAgent === "" ? "Chrome 標準 (偽装なし)" : builtin.userAgent,
+                text: builtin.userAgent === "" ? "Chrome default (no spoofing)" : builtin.userAgent,
               }),
             ]),
           ],
@@ -317,7 +311,7 @@ export function renderUserAgentSection(
             el(doc, "div", { className: "fav-icon-actions" }, [
               svgIconButton(
                 doc,
-                "編集",
+                "Edit",
                 ICONS.edit,
                 () => {
                   tab.editingPresetId = custom.id;
@@ -334,7 +328,7 @@ export function renderUserAgentSection(
               ),
               svgIconButton(
                 doc,
-                "削除",
+                "Delete",
                 ICONS.trash,
                 () => {
                   void handleDeleteCustomPreset(ctx, tab, uaSettings, custom.id);
@@ -355,7 +349,7 @@ export function renderUserAgentSection(
       className: "form-input form-input--compact",
       attrs: {
         type: "text",
-        placeholder: "表示名 (例: iPad Safari)",
+        placeholder: "Display name (e.g. iPad Safari)",
         "data-testid": "ua-preset-add-name",
       },
     });
@@ -369,7 +363,7 @@ export function renderUserAgentSection(
       className: "form-input form-input--compact",
       attrs: {
         type: "text",
-        placeholder: "User-Agent 文字列",
+        placeholder: "User-Agent string",
         "data-testid": "ua-preset-add-value",
       },
     });
@@ -391,7 +385,7 @@ export function renderUserAgentSection(
             addUaInput,
             touchButton(
               doc,
-              "プリセット追加",
+              "Add preset",
               () => {
                 void handleAddCustomPreset(ctx, tab, uaSettings);
               },

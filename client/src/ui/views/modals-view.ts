@@ -18,7 +18,7 @@ const MODAL_KEYPAD_KEYS: readonly {
   { value: "7", label: "7", cls: "keypad-btn" },
   { value: "8", label: "8", cls: "keypad-btn" },
   { value: "9", label: "9", cls: "keypad-btn" },
-  { value: "クリア", label: "C", cls: "keypad-btn keypad-btn--clear" },
+  { value: "Clear", label: "C", cls: "keypad-btn keypad-btn--clear" },
   { value: "0", label: "0", cls: "keypad-btn" },
   { value: "⌫", label: "⌫", cls: "keypad-btn keypad-btn--backspace" },
 ];
@@ -29,7 +29,7 @@ function closeIconButton(doc: Document, onClick: () => void, action = "close-mod
     "button",
     {
       className: "btn modal-close-btn",
-      attrs: { type: "button", "aria-label": "閉じる", "data-action": action },
+      attrs: { type: "button", "aria-label": "Close", "data-action": action },
     },
     [svgSpan(doc, ICONS.close)],
   );
@@ -166,7 +166,7 @@ export class AppModalsView {
           el(doc, "div", { className: "screen-topbar" }, [
             el(doc, "span", { className: "screen-topbar__title" }, [
               svgSpan(doc, ICONS.help),
-              el(doc, "span", { text: "使い方・オンボーディングガイド" }),
+              el(doc, "span", { text: "How to use / onboarding guide" }),
             ]),
             closeIconButton(doc, () => this.store.closeModal()),
           ]),
@@ -180,7 +180,7 @@ export class AppModalsView {
           el(doc, "div", { className: "screen-topbar" }, [
             el(doc, "span", { className: "screen-topbar__title" }, [
               svgSpan(doc, ICONS.power),
-              el(doc, "span", { text: "省電力 & リソース制御" }),
+              el(doc, "span", { text: "Power saving & resource control" }),
             ]),
             closeIconButton(doc, () => this.store.closeModal()),
           ]),
@@ -188,7 +188,7 @@ export class AppModalsView {
         card.appendChild(
           el(doc, "p", {
             className: "form-hint",
-            text: "操作を選択してください（後席待機中および通常セカンダリでは停止・再起動は無効です）。",
+            text: "Choose an action (stop and restart are disabled for rear-seat standby and normal secondary displays).",
           }),
         );
         card.appendChild(
@@ -196,7 +196,7 @@ export class AppModalsView {
             powerActionButton(
               doc,
               ICONS.stop,
-              "ワンタップ停止（スリープ移行）",
+              "One-tap stop (go to sleep)",
               "btn--danger",
               "power-sleep",
               !isPrimary,
@@ -207,7 +207,7 @@ export class AppModalsView {
             powerActionButton(
               doc,
               ICONS.refresh,
-              "ブラウザ＆配信再起動",
+              "Restart browser & stream",
               "btn--secondary",
               "power-restart-open",
               !isPrimary,
@@ -218,7 +218,7 @@ export class AppModalsView {
             powerActionButton(
               doc,
               ICONS.close,
-              "セッション切断",
+              "Disconnect session",
               "btn--secondary",
               "power-disconnect",
               false,
@@ -236,25 +236,25 @@ export class AppModalsView {
           el(doc, "div", { className: "screen-topbar" }, [
             el(doc, "span", { className: "screen-topbar__title" }, [
               svgSpan(doc, ICONS.alert),
-              el(doc, "span", { text: "ブラウザ＆配信再起動の確認" }),
+              el(doc, "span", { text: "Confirm browser & stream restart" }),
             ]),
           ]),
         );
         card.appendChild(
           el(doc, "p", {
             className: "form-hint",
-            text: "仮想ブラウザと映像・音声エンコーダを再起動します。よろしいですか？",
+            text: "This restarts the virtual browser and the video/audio encoders. Continue?",
           }),
         );
         card.appendChild(
           el(doc, "div", { className: "row-actions" }, [
-            touchButton(doc, "キャンセル", () => this.store.closeModal(), {
+            touchButton(doc, "Cancel", () => this.store.closeModal(), {
               className: "btn btn--secondary",
               attrs: { "data-action": "restart-cancel" },
             }),
             touchButton(
               doc,
-              "再起動を実行",
+              "Restart now",
               () => {
                 void this.store.restartBrowser();
               },
@@ -269,16 +269,14 @@ export class AppModalsView {
 
       case "factory_reset_confirm":
         this.appendPinConfirmModal(doc, card, state, {
-          title: "保存データ完全リセットの確認",
+          title: "Confirm full data reset",
           icon: ICONS.alert,
-          hint: "すべての設定・PIN・ブラウザのログイン情報を完全に削除し、コンテナを再起動してオンボードガイドからやり直します。実行するには現在の PIN を入力してください。",
+          hint: "This permanently deletes all settings, the PIN and browser logins, then restarts the container and starts over from the onboarding guide. Enter your current PIN to proceed.",
           testIdPrefix: "factory-reset",
           keyAttr: "data-factory-reset-key",
           cancelAction: "factory-reset-cancel",
           submitAction: "factory-reset-execute",
-          submitLabel: this.factoryResetSubmitting
-            ? "リセットを実行中..."
-            : "完全リセットして再起動",
+          submitLabel: this.factoryResetSubmitting ? "Resetting..." : "Full reset and restart",
           submitClass: "btn btn--danger",
           submitDisabled: this.factoryResetSubmitting,
           onSubmit: () => this.submitFactoryReset(),
@@ -287,14 +285,14 @@ export class AppModalsView {
 
       case "pin_reauth":
         this.appendPinConfirmModal(doc, card, state, {
-          title: "設定コンソール PIN 再認証",
+          title: "Re-enter PIN for settings console",
           icon: ICONS.lock,
           hint: null,
           testIdPrefix: "reauth",
           keyAttr: "data-reauth-key",
           cancelAction: "reauth-cancel",
           submitAction: "reauth-submit",
-          submitLabel: "認証",
+          submitLabel: "Verify",
           submitClass: "btn btn--primary",
           submitDisabled: false,
           onSubmit: () => this.submitReauth(),
@@ -344,7 +342,7 @@ export class AppModalsView {
     card.appendChild(
       el(doc, "div", {
         className: isWarning ? "attempts-badge attempts-badge--warn" : "attempts-badge",
-        text: `残り試行回数: ${state.remainingPinAttempts} 回`,
+        text: `Attempts remaining: ${state.remainingPinAttempts}`,
         attrs: { "data-testid": `${opts.testIdPrefix}-attempts` },
       }),
     );
@@ -363,7 +361,7 @@ export class AppModalsView {
         className:
           this.reauthPinBuffer.length > 0 ? "pin-display" : "pin-display pin-display--empty",
         text:
-          this.reauthPinBuffer.length > 0 ? "●".repeat(this.reauthPinBuffer.length) : "PINを入力",
+          this.reauthPinBuffer.length > 0 ? "●".repeat(this.reauthPinBuffer.length) : "Enter PIN",
         attrs: { "data-testid": `${opts.testIdPrefix}-pin-display` },
       }),
     );
@@ -395,7 +393,7 @@ export class AppModalsView {
     submitBtn.disabled = opts.submitDisabled;
     card.appendChild(
       el(doc, "div", { className: "row-actions" }, [
-        touchButton(doc, "キャンセル", () => this.store.closeModal(), {
+        touchButton(doc, "Cancel", () => this.store.closeModal(), {
           className: "btn btn--secondary",
           attrs: { "data-action": opts.cancelAction },
         }),
@@ -420,7 +418,7 @@ export class AppModalsView {
       return;
     }
     this.reauthError = null;
-    if (key === "クリア") {
+    if (key === "Clear") {
       this.reauthPinBuffer = "";
     } else if (key === "⌫") {
       this.reauthPinBuffer = this.reauthPinBuffer.slice(0, -1);
@@ -432,7 +430,7 @@ export class AppModalsView {
 
   private async submitReauth(): Promise<void> {
     if (!isValidPin(this.reauthPinBuffer)) {
-      this.reauthError = "PIN は 4〜8 桁の半角数字で入力してください";
+      this.reauthError = "PIN must be 4-8 digits";
       this.render(this.store.getState());
       return;
     }
@@ -449,7 +447,7 @@ export class AppModalsView {
       return;
     }
     if (!isValidPin(this.reauthPinBuffer)) {
-      this.reauthError = "PIN は 4〜8 桁の半角数字で入力してください";
+      this.reauthError = "PIN must be 4-8 digits";
       this.render(this.store.getState());
       return;
     }

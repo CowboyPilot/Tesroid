@@ -17,18 +17,18 @@ import { type GeneralDraft, parseAllowedFpsText } from "./draft.js";
 import { renderVaapiDetails } from "./vaapi-details.js";
 
 const PRESET_LABELS: Readonly<Record<VideoPerformancePreset, string>> = {
-  high: "高画質 GPU (max 1920)",
-  balanced: "標準 GPU (max 1280)",
-  low_power: "省電力 GPU (max 960)",
-  cpu_balanced: "標準 CPU (max 1280)",
-  cpu_low_power: "省電力 CPU (max 960)",
-  custom: "カスタム (custom)",
+  high: "High quality GPU (max 1920)",
+  balanced: "Standard GPU (max 1280)",
+  low_power: "Power-saving GPU (max 960)",
+  cpu_balanced: "Standard CPU (max 1280)",
+  cpu_low_power: "Power-saving CPU (max 960)",
+  custom: "Custom",
 };
 
 const PROFILE_LABELS: Readonly<Record<ClientProfileName, string>> = {
-  standard: "標準（Ryzen/MCU3 推奨）",
-  lightweight: "軽量（Intel/MCU2・65% / 30fps上限）",
-  custom: "カスタム（詳細設定）",
+  standard: "Standard (Ryzen/MCU3 recommended)",
+  lightweight: "Lightweight (Intel/MCU2, 65% / 30fps cap)",
+  custom: "Custom (advanced)",
 };
 
 // Spec: docs/specs/07-ui-hud-settings.md#2.4 (AC-09, AC-12, AC-16)
@@ -40,11 +40,11 @@ export function renderPerformanceSection(
 ): HTMLElement {
   const health = state.health;
   const backend: EncoderBackend = health?.encoder.backend ?? "vaapi";
-  const backendLabel = health === null ? "取得中..." : health.encoder.backend.toUpperCase();
+  const backendLabel = health === null ? "Loading..." : health.encoder.backend.toUpperCase();
   const resInfo =
     health !== null
       ? `${health.encoder.captureResolution.width}×${health.encoder.captureResolution.height} → ${health.encoder.encodeResolution.width}×${health.encoder.encodeResolution.height}`
-      : "解像度取得中";
+      : "Detecting resolution";
 
   const availablePresets: readonly VideoPerformancePreset[] =
     backend === "software" ? CPU_PERFORMANCE_PRESETS : GPU_PERFORMANCE_PRESETS;
@@ -65,7 +65,7 @@ export function renderPerformanceSection(
         .openOptionPicker(
           doc,
           "settings-video-preset",
-          "サーバー映像プリセット",
+          "Server video preset",
           availablePresets.map((p) => ({ label: PRESET_LABELS[p], value: p })),
           effectivePreset,
         )
@@ -89,7 +89,7 @@ export function renderPerformanceSection(
         .openOptionPicker(
           doc,
           "settings-client-profile",
-          "クライアント負荷プロファイル",
+          "Client load profile",
           CLIENT_PROFILE_NAMES.map((name) => ({ label: PROFILE_LABELS[name], value: name })),
           draft.clientProfileActive,
         )
@@ -110,7 +110,7 @@ export function renderPerformanceSection(
     el(doc, "div", { className: "settings-section__head" }, [
       el(doc, "div", { className: "settings-section__title" }, [
         svgSpan(doc, ICONS.zap),
-        el(doc, "span", { text: "映像パフォーマンス & 負荷" }),
+        el(doc, "span", { text: "Video performance & load" }),
       ]),
       el(
         doc,
@@ -128,7 +128,7 @@ export function renderPerformanceSection(
     children.push(
       el(doc, "div", {
         className: "warn-banner",
-        text: "ソフトウェアエンコード (libx264) 稼働中。CPU 負荷を抑えるため軽量プリセットを推奨します。",
+        text: "Software encoding (libx264) is active. A lightweight preset is recommended to reduce CPU load.",
         attrs: { "data-testid": "settings-software-warning" },
       }),
     );
@@ -137,11 +137,11 @@ export function renderPerformanceSection(
   children.push(
     el(doc, "div", { className: "settings-grid-2" }, [
       el(doc, "div", { className: "form-field form-field--compact" }, [
-        el(doc, "label", { text: "サーバー映像プリセット" }),
+        el(doc, "label", { text: "Server video preset" }),
         presetControl,
       ]),
       el(doc, "div", { className: "form-field form-field--compact" }, [
-        el(doc, "label", { text: "クライアント負荷プロファイル" }),
+        el(doc, "label", { text: "Client load profile" }),
         profileControl,
       ]),
     ]),
@@ -173,7 +173,7 @@ export function renderPerformanceSection(
 
     children.push(
       el(doc, "div", { className: "form-field form-field--compact" }, [
-        el(doc, "label", { text: "最大エンコード辺長 (640〜1920px)" }),
+        el(doc, "label", { text: "Max encode edge (640-1920px)" }),
         maxSizeInput,
       ]),
     );
@@ -184,8 +184,8 @@ export function renderPerformanceSection(
           className: "form-hint",
           text:
             backend === "nvenc"
-              ? "VAAPI 詳細設定は NVENC バックエンド使用中のため無効化されています。"
-              : "VAAPI 詳細設定はソフトウェア (CPU) バックエンド使用中のため無効化されています。",
+              ? "VAAPI advanced settings are disabled while the NVENC backend is in use."
+              : "VAAPI advanced settings are disabled while the software (CPU) backend is in use.",
           attrs: { "data-testid": "settings-vaapi-disabled-reason" },
         }),
       );
@@ -201,9 +201,9 @@ export function renderPerformanceSection(
       allowedFps: parseAllowedFpsText(draft.customAllowedFpsText),
     },
   });
-  const previewText = `負荷プレビュー: 実効倍率 ${resolvedProfile.scale.toFixed(2)} / 許容 FPS [${resolvedProfile.allowedFps.join(", ")}]${
+  const previewText = `Load preview: scale ${resolvedProfile.scale.toFixed(2)} / allowed FPS [${resolvedProfile.allowedFps.join(", ")}]${
     resolvedProfile.defaultBitrateBps !== null
-      ? ` / 基準 ${Math.round(resolvedProfile.defaultBitrateBps / 1_000)} kbps`
+      ? ` / baseline ${Math.round(resolvedProfile.defaultBitrateBps / 1_000)} kbps`
       : ""
   }`;
   children.push(
@@ -267,11 +267,11 @@ export function renderPerformanceSection(
     children.push(
       el(doc, "div", { className: "settings-grid-2" }, [
         el(doc, "div", { className: "form-field form-field--compact" }, [
-          el(doc, "label", { text: "カスタム倍率 (0.4〜1.0)" }),
+          el(doc, "label", { text: "Custom scale (0.4-1.0)" }),
           customScaleInput,
         ]),
         el(doc, "div", { className: "form-field form-field--compact" }, [
-          el(doc, "label", { text: "許容 FPS (カンマ区切り)" }),
+          el(doc, "label", { text: "Allowed FPS (comma-separated)" }),
           customFpsInput,
         ]),
       ]),

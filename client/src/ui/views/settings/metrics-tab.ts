@@ -45,35 +45,35 @@ export function renderMetricsTab(
   const grid = el(doc, "div", { className: "metrics-grid metrics-grid--compact" });
   const cards: readonly [string, string, string][] =
     summary === null
-      ? [["ステータス", "集計データを取得中...", "metric-value"]]
+      ? [["Status", "Loading aggregate data...", "metric-value"]]
       : [
           [
-            "現在 / 平均 FPS",
+            "Current / avg FPS",
             `${summary.currentFps.toFixed(1)} / ${summary.avgFps.toFixed(1)}`,
             "metric-value metric-value--green",
           ],
           [
-            "平均 / 最大 RTT",
+            "Avg / max RTT",
             `${summary.avgRttMs.toFixed(1)} / ${summary.maxRttMs.toFixed(1)} ms`,
             "metric-value metric-value--blue",
           ],
           [
-            "平均ビットレート",
+            "Avg bitrate",
             `${summary.avgBitrateKbps.toFixed(0)} kbps`,
             "metric-value metric-value--blue",
           ],
           [
-            "ドロップフレーム",
+            "Dropped frames",
             `${summary.totalDroppedFrames}`,
             summary.totalDroppedFrames > 0 ? "metric-value metric-value--red" : "metric-value",
           ],
           [
-            "デコーダエラー",
+            "Decoder errors",
             `${summary.totalDecoderErrors}`,
             summary.totalDecoderErrors > 0 ? "metric-value metric-value--red" : "metric-value",
           ],
-          ["平均 A/V ズレ", `${summary.avgAvDriftMs.toFixed(1)} ms`, "metric-value"],
-          ["サンプル数", `${summary.sampleCount}`, "metric-value"],
+          ["Avg A/V drift", `${summary.avgAvDriftMs.toFixed(1)} ms`, "metric-value"],
+          ["Samples", `${summary.sampleCount}`, "metric-value"],
         ];
   for (const [label, value, valueClass] of cards) {
     grid.appendChild(
@@ -99,7 +99,7 @@ export function renderMetricsTab(
     [
       svgSpan(doc, ICONS.trash),
       el(doc, "span", {
-        text: isClearArmed ? "もう一度タップして確定" : "サーバーログ全消去",
+        text: isClearArmed ? "Tap again to confirm" : "Clear all server logs",
       }),
     ],
   );
@@ -113,12 +113,12 @@ export function renderMetricsTab(
       el(doc, "div", { className: "settings-section__head" }, [
         el(doc, "div", { className: "settings-section__title" }, [
           svgSpan(doc, ICONS.activity),
-          el(doc, "span", { text: "詳細テレメトリ & ログ" }),
+          el(doc, "span", { text: "Detailed telemetry & logs" }),
         ]),
         el(doc, "div", { className: "settings-head-actions" }, [
           touchButton(
             doc,
-            telemetryEnabled ? "詳細収集: ON" : "詳細収集: OFF",
+            telemetryEnabled ? "Detailed collection: ON" : "Detailed collection: OFF",
             () => {
               void ctx.store.saveSettings({
                 stream: { telemetryEnabled: !telemetryEnabled },

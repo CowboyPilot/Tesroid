@@ -17,7 +17,7 @@ export function buildKeyboardDrawer(
     className: "virtual-keyboard-input",
     attrs: {
       type: "text",
-      placeholder: "車載キーボードで文字を入力...",
+      placeholder: "Type with the car keyboard...",
       "data-testid": "virtual-keyboard-input",
     },
   });
@@ -30,8 +30,8 @@ export function buildKeyboardDrawer(
 
   const KEY_TOAST_LABELS: Partial<Record<SpecialKey, string>> = {
     Enter: "Enter ⏎",
-    Tab: "Tab ⇥ (フォーカス移動)",
-    Backspace: "⌫ (削除)",
+    Tab: "Tab ⇥ (move focus)",
+    Backspace: "⌫ (delete)",
   };
   const sendKey = (key: SpecialKey) => {
     k.store.sendInputKey(key);
@@ -42,12 +42,12 @@ export function buildKeyboardDrawer(
     input,
     touchButton(
       doc,
-      "送信",
+      "Send",
       () => {
         if (k.keyboardDraft().length > 0) {
           k.store.sendInputText(k.keyboardDraft());
           k.setKeyboardDraft("");
-          showToast(doc, "テキストを仮想ブラウザへ送信しました", "success");
+          showToast(doc, "Text sent to the virtual browser", "success");
           k.rerender();
         }
       },
@@ -74,7 +74,7 @@ export function buildKeyboardDrawer(
     }),
     touchButton(
       doc,
-      "閉じる",
+      "Close",
       () => {
         k.store.closeDrawer();
       },

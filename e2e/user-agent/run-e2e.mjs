@@ -374,7 +374,7 @@ async function main() {
       await openSettingsTab1(page);
 
       const globalUaText = (await page.locator('[data-testid="settings-global-ua"]').textContent())?.trim();
-      assert.equal(globalUaText, "標準 (Linux / Chrome)");
+      assert.equal(globalUaText, "Standard (Linux / Chrome)");
 
       const tverBadgeText = (await page.locator('[data-testid="fav-ua-badge-tver"]').textContent())?.trim();
       assert.equal(tverBadgeText, "UA: Windows (Chrome)");
@@ -402,7 +402,7 @@ async function main() {
       await tap(page.locator('[data-testid="settings-global-ua"]'));
       await tap(page.locator('[data-testid="picker-settings-global-ua"] [data-option-value="android"]'));
 
-      const toast = page.locator('[data-testid="app-toast"]').filter({ hasText: "User-Agent を変更しました" });
+      const toast = page.locator('[data-testid="app-toast"]').filter({ hasText: "User-Agent changed" });
       await toast.waitFor({ state: "visible", timeout: 10_000 });
 
       const { match } = await waitForEcho((s) => {
@@ -429,7 +429,7 @@ async function main() {
     })();
 
     // UC-03
-    await recordResult("UC-03", "サイト別 UA の優先適用・サブドメイン吸収・標準復帰", async () => {
+    await recordResult("UC-03", "サイト別 UA の優先適用・サブドメイン吸収・標準Resume", async () => {
       await resetEcho();
       await tap(page.locator('[data-testid="settings-global-ua"]'));
       await tap(page.locator('[data-testid="picker-settings-global-ua"] [data-option-value="default"]'));
@@ -506,7 +506,7 @@ async function main() {
     })();
 
     // UC-04
-    await recordResult("UC-04", "カスタム UA プリセットの CRUD と削除時参照整合", async () => {
+    await recordResult("UC-04", "カスタム UA プリセットの CRUD とDelete時参照整合", async () => {
       await openSettingsTab1(page);
       await tap(page.locator('[data-action="ua-manager-toggle"]'));
       await page.locator('[data-testid="ua-preset-manager"]').waitFor({ state: "visible" });
@@ -597,7 +597,7 @@ async function main() {
       );
       await page
         .locator('[data-testid="app-toast"]')
-        .filter({ hasText: "User-Agent を変更しました" })
+        .filter({ hasText: "User-Agent changed" })
         .waitFor({ state: "visible", timeout: 10_000 });
 
       // Delete custom preset -> no confirm dialog, global -> default, Site A -> global follow, site-a.test reloads to Linux UA
@@ -605,12 +605,12 @@ async function main() {
       await tap(findCustomPresetRowByName(page, CUSTOM_UA_2_NAME).locator('[data-action="ua-preset-delete"]'));
       await page
         .locator('[data-testid="app-toast"]')
-        .filter({ hasText: "UA プリセットを削除しました" })
+        .filter({ hasText: "UA preset deleted" })
         .waitFor({ state: "visible", timeout: 10_000 });
 
       assert.equal(
         (await page.locator('[data-testid="settings-global-ua"]').textContent())?.trim(),
-        "標準 (Linux / Chrome)",
+        "Standard (Linux / Chrome)",
       );
       assert.equal(await findFavoriteRowByTitle(page, "Site A").locator(".ua-badge").count(), 0);
       assert.equal(dialogs.length, 0, "Delete must not trigger window.confirm()");
@@ -698,7 +698,7 @@ async function main() {
     })();
 
     // UC-06
-    await recordResult("UC-06", "コンテナ再起動後の永続化と起動時ホーム URL UA 適用", async () => {
+    await recordResult("UC-06", "コンテナ再起動後の永続化と起動時Home URL UA 適用", async () => {
       await openSettingsTab1(page);
       // Ensure preset manager is expanded and add Persist Preset
       if ((await page.locator('[data-testid="ua-preset-manager"]').count()) === 0) {
@@ -829,7 +829,7 @@ async function main() {
       assert.equal(await page.locator('[data-testid="settings-favorites-list"] .favorite-row').count(), 2);
       assert.equal(
         (await page.locator('[data-testid="settings-global-ua"]').textContent())?.trim(),
-        "標準 (Linux / Chrome)",
+        "Standard (Linux / Chrome)",
       );
 
       await tap(page.locator('[data-action="ua-manager-toggle"]'));
@@ -1008,7 +1008,7 @@ async function main() {
     // UC-09
     await recordResult(
       "UC-09",
-      "非 default UA 起動状態からの default（Linux 標準 UA）完全復帰（修正 #1 検証）",
+      "非 default UA 起動状態からの default（Linux 標準 UA）完全Resume（修正 #1 検証）",
       async () => {
         await openSettingsTab1(page);
         const siteARow = findFavoriteRowByTitle(page, "My Custom Site");
@@ -1163,7 +1163,7 @@ async function main() {
         await playRow.waitFor({ state: "visible", timeout: 10_000 });
         assert.equal(
           (await playRow.locator(".ua-badge").textContent())?.trim(),
-          "UA: Android (モバイル Chrome)",
+          "UA: Android (mobile Chrome)",
         );
 
         await sleep(300);
@@ -1276,7 +1276,7 @@ async function main() {
     // UC-12
     await recordResult(
       "UC-12",
-      "PUT /api/settings の不正 favorites[].userAgentPresetId 拒否と削除時整合（修正 #5 検証）",
+      "PUT /api/settings の不正 favorites[].userAgentPresetId 拒否とDelete時整合（修正 #5 検証）",
       async () => {
         await openSettingsTab1(page);
         await tap(page.locator('[data-testid="settings-global-ua"]'));
@@ -1287,7 +1287,7 @@ async function main() {
         );
         await page
           .locator('[data-testid="app-toast"]')
-          .filter({ hasText: "User-Agent を変更しました" })
+          .filter({ hasText: "User-Agent changed" })
           .waitFor({ state: "visible", timeout: 10_000 });
 
         const token = await getSessionToken(page);

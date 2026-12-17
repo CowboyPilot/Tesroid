@@ -114,7 +114,7 @@ export function renderBrowserTab(
     className: "form-input form-input--compact",
     attrs: {
       type: "url",
-      placeholder: "任意 URL へ移動 (https://...)",
+      placeholder: "Go to any URL (https://...)",
       "data-testid": "settings-direct-url-input",
     },
   });
@@ -129,11 +129,11 @@ export function renderBrowserTab(
         navInput,
         touchButton(
           doc,
-          "移動",
+          "Go",
           () => {
             const trimmed = tab.directUrlDraft.trim();
             if (!isAllowedHttpUrl(trimmed)) {
-              tab.error = "有効な http(s):// URL を入力してください";
+              tab.error = "Enter a valid http(s):// URL";
               ctx.rerender();
               return;
             }
@@ -156,7 +156,7 @@ export function renderBrowserTab(
     className: "form-input form-input--compact",
     attrs: {
       type: "text",
-      placeholder: "サイト名",
+      placeholder: "Site name",
       "data-testid": "settings-fav-add-title",
     },
   });
@@ -194,7 +194,7 @@ export function renderBrowserTab(
       .openOptionPicker(
         doc,
         "settings-fav-add-ua",
-        "新規お気に入りの User-Agent",
+        "User-Agent for new favorite",
         buildUserAgentPickerOptions(uaSettings, true),
         tab.newFavUaPresetId ?? GLOBAL_FOLLOW_PICKER_VALUE,
       )
@@ -235,12 +235,12 @@ export function renderBrowserTab(
       el(doc, "div", { className: "settings-section__head" }, [
         el(doc, "div", { className: "settings-section__title" }, [
           svgSpan(doc, ICONS.star),
-          el(doc, "span", { text: `お気に入り (${favorites.length})` }),
+          el(doc, "span", { text: `Favorites (${favorites.length})` }),
         ]),
         el(doc, "div", { className: "settings-head-actions" }, [
           touchButton(
             doc,
-            "＋ 現在ページ",
+            "+ Current page",
             () => {
               const latestHud = ctx.store.getState().hud;
               void handleAddFavorite(
@@ -260,7 +260,7 @@ export function renderBrowserTab(
           ),
           touchButton(
             doc,
-            isResetArmed ? "確定 (初期化)" : "初期化",
+            isResetArmed ? "Confirm (reset)" : "Reset",
             () => {
               void handlePresetResetTap(ctx, tab);
             },
@@ -277,7 +277,7 @@ export function renderBrowserTab(
         addUrlInput,
         touchButton(
           doc,
-          "追加",
+          "Add",
           () => {
             void handleAddFavorite(
               ctx,

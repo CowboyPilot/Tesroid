@@ -12,7 +12,7 @@ describe("user-agent presets", () => {
   it("lists built-in presets and sets default favorite UA", () => {
     expect(BUILTIN_USER_AGENT_PRESETS.map((p) => p.id)).toEqual(["default", "windows", "android"]);
     const secondFav = DEFAULT_FAVORITES[1];
-    expect(secondFav?.id).toBe("tver");
+    expect(secondFav?.id).toBe("plex");
     expect(secondFav?.userAgentPresetId).toBe("windows");
   });
 

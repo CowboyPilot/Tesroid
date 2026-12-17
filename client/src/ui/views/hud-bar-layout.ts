@@ -78,7 +78,7 @@ export function buildHudBarInner(
   leftGroup.appendChild(
     hudIconBtn(
       doc,
-      "電源",
+      "Power",
       ICONS.power,
       () => {
         store.openModal({ kind: "power_control" });
@@ -138,7 +138,7 @@ export function buildHudBarInner(
     rightGroup.appendChild(
       hudIconBtn(
         doc,
-        "YouTube 検索",
+        "YouTube search",
         ICONS.search,
         () => {
           store.toggleDrawer("youtube_search");
@@ -161,7 +161,7 @@ export function buildHudBarInner(
   rightGroup.appendChild(
     hudIconBtn(
       doc,
-      "キーボード",
+      "Keyboard",
       ICONS.keyboard,
       () => {
         store.toggleDrawer("keyboard");
@@ -179,7 +179,7 @@ export function buildHudBarInner(
   rightGroup.appendChild(
     hudIconBtn(
       doc,
-      "戻る",
+      "Back",
       ICONS.back,
       () => {
         store.navigateBack();
@@ -194,7 +194,7 @@ export function buildHudBarInner(
   rightGroup.appendChild(
     hudIconBtn(
       doc,
-      "ホームへ戻る",
+      "Go to home",
       ICONS.home,
       () => {
         store.navigateHome();
@@ -209,7 +209,7 @@ export function buildHudBarInner(
   rightGroup.appendChild(
     hudIconBtn(
       doc,
-      "お気に入り",
+      "Favorites",
       ICONS.star,
       () => {
         store.toggleDrawer("favorites");
@@ -229,7 +229,7 @@ export function buildHudBarInner(
   rightGroup.appendChild(
     hudIconBtn(
       doc,
-      "設定",
+      "Settings",
       ICONS.settings,
       () => {
         store.openSettingsWithAuthCheck();
