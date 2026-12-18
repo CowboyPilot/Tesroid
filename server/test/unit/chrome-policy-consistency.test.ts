@@ -40,6 +40,7 @@ describe("仕様 06 AC-06 managed policy による infobar 恒久抑止", () => 
     expect(policyPath).toBe("/etc/opt/chrome/policies/managed/tesroid.json");
     expect(JSON.parse(policyJson)).toEqual({
       CommandLineFlagSecurityWarningsEnabled: false,
+      LocalNetworkAccessAllowedForUrls: ["https://[*.]plex.tv"],
     });
   });
 

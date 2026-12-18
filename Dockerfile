@@ -141,9 +141,10 @@ RUN set -eux; \
   fi
 
 # 仕様 06 §2.3: --no-sandbox（コンテナ root 稼働で必須）の infobar 警告は managed policy で恒久抑止する。
+# Chrome の Local Network Access 許可バブルは仮想画面上でタップできないため、Plex の LAN 直接接続は policy で事前許可する。
 RUN set -eux; \
   mkdir -p /etc/opt/chrome/policies/managed; \
-  printf '{ "CommandLineFlagSecurityWarningsEnabled": false }\n' > /etc/opt/chrome/policies/managed/tesroid.json
+  printf '{ "CommandLineFlagSecurityWarningsEnabled": false, "LocalNetworkAccessAllowedForUrls": ["https://[*.]plex.tv"] }\n' > /etc/opt/chrome/policies/managed/tesroid.json
 
 WORKDIR /app
 
