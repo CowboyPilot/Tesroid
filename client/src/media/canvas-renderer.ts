@@ -1,5 +1,6 @@
 import { type ClientClock, createBrowserClock } from "../transport/ports.js";
 import type { Canvas2DContextLike, CanvasElementLike, VideoFrameLike } from "./ports.js";
+import { readRenderOverrides } from "./render-overrides.js";
 
 export class Canvas2DRenderer {
   private readonly clock: ClientClock;
@@ -13,7 +14,10 @@ export class Canvas2DRenderer {
   // Spec: docs/specs/04-client-playback-avsync.md#2.1
   attach(canvas: CanvasElementLike): void {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+    this.ctx = canvas.getContext("2d", {
+      alpha: false,
+      desynchronized: readRenderOverrides().desynchronized,
+    });
   }
 
   // Spec: docs/specs/04-client-playback-avsync.md#2.1

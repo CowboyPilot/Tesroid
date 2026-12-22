@@ -11,6 +11,7 @@ import type {
   VideoDecoderFactory,
   VideoFrameLike,
 } from "./ports.js";
+import { readRenderOverrides } from "./render-overrides.js";
 import {
   initialVideoDecoderState,
   transitionVideoDecoderState,
@@ -148,7 +149,10 @@ export class VideoDecoderPipeline {
     });
     const probeGen = this.lifecycle.gen;
 
-    const candidates = buildProbeCandidates(parsed);
+    const probes = buildProbeCandidates(parsed);
+    const candidates = readRenderOverrides().softwareDecode
+      ? probes.map((probe) => ({ ...probe, hardwareAcceleration: "prefer-software" as const }))
+      : probes;
     let selected: VideoDecoderConfigProbe | null = null;
 
     for (const candidate of candidates) {
