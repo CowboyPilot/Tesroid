@@ -23,15 +23,15 @@ import {
 import { describe, expect, it } from "vitest";
 
 describe("shared/geometry (Spec 03, 05, 06, 10)", () => {
-  it("Spec 03 §2.1 & Spec 05 AC-02: aligns layout width to 8px (>=640), height to 2px ([360, min(1080, maxSize)]), and clamps DPR to [1.25, 1.5] when width < 1000", () => {
+  it("Spec 03 §2.1 & Spec 05 AC-02: aligns layout width to 64px (>=640), height to 2px ([360, min(1080, maxSize)]), and clamps DPR to [1.25, 1.5] when width < 1000", () => {
     const smallWindow = alignLayoutDimensions({
       width: 773,
       height: 553,
       dpr: 1.53,
       maxSize: 1_280,
     });
-    expect(smallWindow).toEqual({ width: 1_160, height: 830 });
-    expect(smallWindow.width % 8).toBe(0);
+    expect(smallWindow).toEqual({ width: 1_152, height: 824 });
+    expect(smallWindow.width % 64).toBe(0);
     expect(smallWindow.height % 2).toBe(0);
 
     // Different DPR (e.g. 1.2x) clamps to 1.25x instead of assuming hardcoded 1.53
@@ -41,14 +41,14 @@ describe("shared/geometry (Spec 03, 05, 06, 10)", () => {
       dpr: 1.1,
       maxSize: 1_280,
     });
-    expect(lowDprWindow).toEqual({ width: 960, height: 690 });
+    expect(lowDprWindow).toEqual({ width: 960, height: 686 });
 
     // Unspecified DPR when width < 1000 uses fallback 1.35x
     const fallbackDprWindow = alignLayoutDimensions({
       width: 800,
       height: 600,
     });
-    expect(fallbackDprWindow).toEqual({ width: 1_080, height: 810 });
+    expect(fallbackDprWindow).toEqual({ width: 1_024, height: 768 });
 
     // Floor & ceiling bounds
     expect(alignLayoutDimensions({ width: 400, height: 200, maxSize: 1_280 })).toEqual({
@@ -65,10 +65,10 @@ describe("shared/geometry (Spec 03, 05, 06, 10)", () => {
     });
   });
 
-  it("Spec 05 AC-03: scales layout 966x752 with 0.65x lightweight profile to 624x488 across all encoder backends", () => {
+  it("Spec 05 AC-03: scales layout 966x752 with 0.65x lightweight profile to 576x448 across all encoder backends", () => {
     const scaled = alignEncodeDimensions({ width: 966, height: 752 }, 0.65);
-    expect(scaled).toEqual({ width: 624, height: 488 });
-    expect(scaled.width % 8).toBe(0);
+    expect(scaled).toEqual({ width: 576, height: 448 });
+    expect(scaled.width % 64).toBe(0);
     expect(scaled.height % 2).toBe(0);
 
     // scale >= 1.0 keeps original layout dimensions without scaling

@@ -572,11 +572,11 @@ describe("server/domains/encoder (Spec 05)", () => {
       backend: "vaapi",
       display: ":99",
       captureDimensions: layout,
-      encodeDimensions: { width: 624, height: 488 },
+      encodeDimensions: { width: 576, height: 448 },
       settings: { ...DEFAULT_STREAM_SETTINGS, fps: 30, videoBitrate: 500_000 },
       vaapiDevice: "/dev/dri/renderD128",
     });
-    expect(vaapiArgs).toContain("hwupload,scale_vaapi=w=624:h=488:format=nv12");
+    expect(vaapiArgs).toContain("hwupload,scale_vaapi=w=576:h=448:format=nv12");
     expect(vaapiArgs).toContain("-draw_mouse");
     expect(vaapiArgs).toContain("0");
 
@@ -584,22 +584,22 @@ describe("server/domains/encoder (Spec 05)", () => {
       backend: "nvenc",
       display: ":99",
       captureDimensions: layout,
-      encodeDimensions: { width: 624, height: 488 },
+      encodeDimensions: { width: 576, height: 448 },
       settings: { ...DEFAULT_STREAM_SETTINGS, fps: 30, videoBitrate: 500_000 },
       vaapiDevice: null,
     });
-    expect(nvencArgs).toContain("scale=624:488,format=yuv420p");
+    expect(nvencArgs).toContain("scale=576:448,format=yuv420p");
     expect(nvencArgs).not.toContain("-vaapi_device");
 
     const softwareArgs = buildVideoFfmpegArgs({
       backend: "software",
       display: ":99",
       captureDimensions: layout,
-      encodeDimensions: { width: 624, height: 488 },
+      encodeDimensions: { width: 576, height: 448 },
       settings: { ...DEFAULT_STREAM_SETTINGS, fps: 30, videoBitrate: 500_000 },
       vaapiDevice: null,
     });
-    expect(softwareArgs).toContain("scale=624:488");
+    expect(softwareArgs).toContain("scale=576:448");
     expect(softwareArgs).not.toContain("-vaapi_device");
 
     const probe = new FakeGpuHardwareProbe();
@@ -620,7 +620,7 @@ describe("server/domains/encoder (Spec 05)", () => {
     const initialVideoSpawns = processRunner.spawnCalls.filter((c) =>
       c.args.includes("x11grab"),
     ).length;
-    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 966, height: 752 });
+    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 960, height: 746 });
 
     await settings.updateSettings(
       { stream: { clientProfile: { active: "lightweight" }, videoBitrate: 500_000 } },
@@ -634,17 +634,17 @@ describe("server/domains/encoder (Spec 05)", () => {
     });
     await flushMicrotasks();
 
-    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 966, height: 752 });
+    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 960, height: 746 });
 
     clock.advanceByMs(ENCODER_WATCHDOG_CONSTANTS.restartDelayMs);
     await applyPromise;
 
     const afterVideoSpawns = processRunner.spawnCalls.filter((c) => c.args.includes("x11grab"));
     expect(afterVideoSpawns).toHaveLength(initialVideoSpawns + 1);
-    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 624, height: 488 });
+    expect(service.getHealthStatus().encodeResolution).toEqual({ width: 576, height: 448 });
 
     const restartedArgs = mustItem(afterVideoSpawns.at(-1), "restartedArgs").args;
-    expect(restartedArgs).toContain("hwupload,scale_vaapi=w=624:h=488:format=nv12");
+    expect(restartedArgs).toContain("hwupload,scale_vaapi=w=576:h=448:format=nv12");
     expect(restartedArgs[restartedArgs.indexOf("-framerate") + 1]).toBe("30");
 
     await service.stopAll();

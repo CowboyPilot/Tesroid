@@ -2,7 +2,7 @@ import { STREAM_BOUNDS } from "../settings/constants.js";
 import { SharedValidationError } from "../types/errors.js";
 
 export const LAYOUT_ALIGNMENT = {
-  widthMultiple: 8,
+  widthMultiple: 64,
   heightMultiple: 2,
   minWidth: 640,
   minHeight: 360,
@@ -14,7 +14,7 @@ export const LAYOUT_ALIGNMENT = {
 } as const;
 
 export const ENCODE_ALIGNMENT = {
-  widthMultiple: 8,
+  widthMultiple: 64,
   heightMultiple: 2,
   minWidth: 320,
   minHeight: 240,
@@ -60,6 +60,19 @@ export interface MappedTouchPoint {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+// Tesla V15's hardware decoder draws video diagonally skewed unless the frame width is a multiple of
+// 64. Height follows the width so the aspect ratio (and so the on-screen fit) is preserved.
+function alignToWidth(
+  width: number,
+  height: number,
+  multiple: number,
+  minHeight: number,
+): AlignedDimensions {
+  const alignedWidth = width & ~(multiple - 1);
+  const scaledHeight = Math.round((height * alignedWidth) / width);
+  return { width: alignedWidth, height: Math.max(minHeight, scaledHeight) & ~1 };
 }
 
 function isPositiveFinite(value: number): boolean {
@@ -108,17 +121,12 @@ export function alignLayoutDimensions(input: ViewportInput): AlignedDimensions {
   }
 
   const maxHeight = Math.min(LAYOUT_ALIGNMENT.maxHeightCap, effectiveMaxSize);
-  const alignedWidth =
-    clamp(Math.round(width), LAYOUT_ALIGNMENT.minWidth, effectiveMaxSize) &
-    ~(LAYOUT_ALIGNMENT.widthMultiple - 1);
-  const alignedHeight =
-    clamp(Math.round(height), LAYOUT_ALIGNMENT.minHeight, maxHeight) &
-    ~(LAYOUT_ALIGNMENT.heightMultiple - 1);
-
-  return {
-    width: alignedWidth,
-    height: alignedHeight,
-  };
+  return alignToWidth(
+    clamp(Math.round(width), LAYOUT_ALIGNMENT.minWidth, effectiveMaxSize),
+    clamp(Math.round(height), LAYOUT_ALIGNMENT.minHeight, maxHeight),
+    LAYOUT_ALIGNMENT.widthMultiple,
+    LAYOUT_ALIGNMENT.minHeight,
+  );
 }
 
 // Spec: docs/specs/05-encoder-gpu.md#2.3
@@ -132,18 +140,21 @@ export function clampAlignedDimensions(
     STREAM_BOUNDS.maxSize.max,
   );
   const maxHeight = Math.min(LAYOUT_ALIGNMENT.maxHeightCap, effectiveMaxSize);
-  if (layout.width <= effectiveMaxSize && layout.height <= maxHeight) {
+  if (
+    layout.width <= effectiveMaxSize &&
+    layout.height <= maxHeight &&
+    layout.width % LAYOUT_ALIGNMENT.widthMultiple === 0
+  ) {
     return { width: layout.width, height: layout.height };
   }
 
-  const ratio = Math.min(effectiveMaxSize / layout.width, maxHeight / layout.height);
-  const width =
-    Math.max(LAYOUT_ALIGNMENT.minWidth, Math.round(layout.width * ratio)) &
-    ~(LAYOUT_ALIGNMENT.widthMultiple - 1);
-  const height =
-    Math.max(LAYOUT_ALIGNMENT.minHeight, Math.round(layout.height * ratio)) &
-    ~(LAYOUT_ALIGNMENT.heightMultiple - 1);
-  return { width, height };
+  const ratio = Math.min(1, effectiveMaxSize / layout.width, maxHeight / layout.height);
+  return alignToWidth(
+    Math.max(LAYOUT_ALIGNMENT.minWidth, Math.round(layout.width * ratio)),
+    Math.max(LAYOUT_ALIGNMENT.minHeight, Math.round(layout.height * ratio)),
+    LAYOUT_ALIGNMENT.widthMultiple,
+    LAYOUT_ALIGNMENT.minHeight,
+  );
 }
 
 // Spec: docs/specs/05-encoder-gpu.md#2.4
@@ -153,21 +164,16 @@ export function alignEncodeDimensions(layout: AlignedDimensions, scale: number):
   }
 
   if (!Number.isFinite(scale) || scale >= ENCODE_ALIGNMENT.maxScale) {
-    return {
-      width: layout.width,
-      height: layout.height,
-    };
+    return { width: layout.width, height: layout.height };
   }
 
   const clampedScale = Math.max(ENCODE_ALIGNMENT.minScale, scale);
-  const width =
-    Math.max(ENCODE_ALIGNMENT.minWidth, Math.round(layout.width * clampedScale)) &
-    ~(ENCODE_ALIGNMENT.widthMultiple - 1);
-  const height =
-    Math.max(ENCODE_ALIGNMENT.minHeight, Math.round(layout.height * clampedScale)) &
-    ~(ENCODE_ALIGNMENT.heightMultiple - 1);
-
-  return { width, height };
+  return alignToWidth(
+    Math.max(ENCODE_ALIGNMENT.minWidth, Math.round(layout.width * clampedScale)),
+    Math.max(ENCODE_ALIGNMENT.minHeight, Math.round(layout.height * clampedScale)),
+    ENCODE_ALIGNMENT.widthMultiple,
+    ENCODE_ALIGNMENT.minHeight,
+  );
 }
 
 // Spec: docs/specs/06-browser-input-cdp.md#2.2
